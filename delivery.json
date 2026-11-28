@@ -1218,6 +1218,22 @@
       }
     },
     {
+      "id": "high-view-resurfaced-mayhill",
+      "title": "High View resurfaced, Mayhill",
+      "date": "2026-03",
+      "theme": "Roads",
+      "status": "Completed",
+      "summary": "Resurfaced along with Gors Avenue, one of around 30 resurfacing schemes the council completed between April 2025 and March 2026.",
+      "lat": 51.6297,
+      "lng": -3.95007,
+      "ward": "Townhill",
+      "councilWard": "Townhill",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/roadresurfacinglistMarch2026"
+      }
+    },
+    {
       "id": "gors-avenue-and-high-view-resurfaced-mayhill",
       "title": "Gors Avenue and High View resurfaced, Mayhill",
       "date": "2026-03",
@@ -4120,8 +4136,8 @@
       "theme": "Active travel",
       "status": "Completed",
       "summary": "Former fly-tipping hotspot turned into a scenic walking and cycling route.",
-      "lat": 51.63145,
-      "lng": -3.95163,
+      "lat": 51.62918,
+      "lng": -3.96107,
       "ward": "Townhill",
       "councilWard": "Townhill",
       "source": {
@@ -4152,8 +4168,8 @@
       "theme": "Sport and leisure",
       "status": "Completed",
       "summary": "New all-weather pitch and upgraded floodlights funded by the council, with improvements to the nearby games area: an investment of up to £300,000.",
-      "lat": 51.627,
-      "lng": -3.9669,
+      "lat": 51.62703,
+      "lng": -3.9649,
       "ward": "Townhill",
       "councilWard": "Townhill",
       "source": {

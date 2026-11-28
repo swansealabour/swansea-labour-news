@@ -2791,11 +2791,6 @@
             "amount": 350
           }
         ],
-        "coming": [
-          {
-            "name": "A skate park at the Phoenix Centre"
-          }
-        ],
         "groups": [
           "Phoenix Centre",
           "Lifepoint Church Food Bank",
@@ -2811,40 +2806,82 @@
       "pledgeHeading": "Our Pledges",
       "pledges": [
         {
-          "title": "Better Housing",
-          "detail": "Continue to work closely with the district housing office staff to ensure that we improve our council stock further to all the upgrades made in achieving the Welsh Housing Quality Standard",
+          "title": "A Cleaner Community",
+          "detail": "We continue to make full use of the cleansing team to clear paths and steps. We also report fly-tipping as we go round the ward, and hold community litter picks.",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "The Ravine turned from a fly-tipping hotspot into a walking and cycling route.",
+            "The Friends of Mayhill Washing Lake and Community Food Garden backed from our community budget, including new seating.",
+            "Floral displays, barrier troughs and a three-tier planter planted across the ward every year.",
+            "Daffodils and spring bulbs planted at sites across the ward, and wildflowers sown.",
+            "New picnic tables in Townhill Park and Gors Park, and a new bench opposite Paradise Park."
+          ]
+        },
+        {
+          "title": "Better Housing",
+          "detail": "We have continued to work closely with housing so that all our council stock upgrades have been carried out to achieve the Welsh Housing Quality Standard.",
+          "status": "",
+          "evidence": "",
+          "evidenceUrl": "",
+          "done": [
+            "Every council home in the ward brought up to the Welsh Housing Quality Standard."
+          ]
         },
         {
           "title": "A Safer Community",
-          "detail": "Build on the good working relationship we now have with the local police and PCSOs",
+          "detail": "We continue to work closely with our local PCSOs and have regular meetings with them and the local inspector.",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Two extra street lights on Ceiriog Road.",
+            "A CCTV camera at the Phoenix Centre skate park.",
+            "Double yellow lines on Heol y Gors, opposite Webbons Way.",
+            "Missing and broken bollards replaced at Pant-y-Celyn.",
+            "A road safety project with Seaview Primary School.",
+            "Help towards Splash trips for local children, run with schools and the police."
+          ]
         },
         {
           "title": "Carry on being available all year round",
-          "detail": "To help sort out resident’s concerns, by phone, email, Facebook, face to face and regular Street Surgeries",
+          "detail": "We can be contacted at any time (our details are at the top of this page). We hold surgeries and attend ward events.",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
-        },
-        {
-          "title": "A Cleaner Community",
-          "detail": "Help out with both community litter picks and those we organise ourselves to encourage others to care more about the environment",
-          "status": "",
-          "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Family fun days at the Phoenix Centre.",
+            "A road closure paid for so Teilo Crescent could hold its summer fete.",
+            "A new notice board at the Phoenix Centre.",
+            "Christmas hampers for local families every year, with Lifepoint Church and the Phoenix Trust.",
+            "The food banks at Lifepoint Church and the Phoenix Centre supported year after year."
+          ]
         },
         {
           "title": "Standing up for Townhill",
-          "detail": "Be there to represent the ward and stand up for our residents whenever we take part attending councils meetings",
+          "detail": "We continue to attend council and other meetings to ensure the interests of our ward residents are heard.",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Around £854,000 spent on the ward's roads and pavements, including Townhill Road, Gors Avenue, High View and Ceri Road, and 419 potholes repaired.",
+            "A new skate park at the Phoenix Centre, with £70,000 from the council's Community Investment Fund and £30,000 from our community budget.",
+            "A new play area and all-weather pitch at the Phoenix Centre.",
+            "The Phoenix Centre backed from our community budget: emergency roof repairs, upgrades, a changing-room mural and its community projects.",
+            "New play areas at Gors Avenue and Long Ridge.",
+            "A £4.9m new dining hall and games area under way at Townhill Community Primary.",
+            "A new bus shelter on Gors Avenue.",
+            "Help for our schools: garden projects and a memorial bench at Seaview Primary, projects at Gors Community Primary and support to improve attendance at Townhill Community Primary.",
+            "Help for local clubs: kit for Maltsters Sports AFC, goal posts and new equipment for Rosehill FC, and roof repairs and better dressing rooms for Gwent Boxing Club."
+          ]
         }
+      ],
+      "gallery": [
+        { "photo": "images/townhill-gors-avenue-swings.jpg", "ratio": 1.201, "caption": "Trying out the new Gors Avenue play area", "alt": "Townhill's three Labour councillors in the Gors Avenue play area, one of them sitting on a swing" },
+        { "photo": "images/townhill-phoenix-pitch.jpg", "ratio": 1.573, "caption": "At the all-weather pitch at the Phoenix Centre", "alt": "Townhill's three Labour councillors by the fence of the all-weather pitch at the Phoenix Centre, wearing poppies" },
+        { "photo": "images/townhill-phoenix-pitch-works.jpg", "ratio": 1.862, "caption": "On site while the Phoenix Centre's all-weather pitch was being laid", "alt": "Townhill's three Labour councillors standing on the newly laid base of the pitch, with fencing going up behind them" },
+        { "photo": "images/townhill-mayhill-foodbank.jpg", "ratio": 1.986, "caption": "Supporting the foodbank at Mayhill Community Centre", "alt": "Townhill's three Labour councillors holding Swansea Foodbank banners for the Mayhill Community Centre Foodbank" }
       ],
       "councillors": [
         {
