@@ -223,7 +223,7 @@
       <a id="site-link" href="https://www.swansealabour.org/news" target="_blank" rel="noopener">View the website ↗</a>
       <span id="conn" class="conn">Not connected</span>
       <span id="site-state" class="conn" role="status"></span>
-      <span class="version">v2.2</span>
+      <span class="version">v3.0</span>
     </div>
   </div>
 </header>
@@ -342,7 +342,7 @@ new MutationObserver(linkLabels).observe($("main"), { childList: true, subtree: 
 // the markers simply don't appear.
 const web = { copy: null, version: "", timer: null, checks: 0 };
 // What the website shows of a story: everything except the Facebook fields, which it doesn't use.
-const liveSig = (a) => { const { facebook, facebookGuid, facebookText, ...rest } = a; return JSON.stringify(rest); };
+const liveSig = (a) => { const { facebook, facebookGuid, facebookText, socialImage, ...rest } = a; return JSON.stringify(rest); };
 const websiteFile = async (name) => {
   const r = await fetch(new URL(`/data/${name}?t=${Date.now()}`, pageUrlOf(state.config)), { cache: "no-store" });
   if (!r.ok) throw new Error("Website " + r.status);
@@ -514,6 +514,28 @@ function facebookBodyOf(a, config) {
 }
 function facebookTextOf(a, config) {
   return withImprint(facebookBodyOf(a, config), config);
+}
+// ---- v3.0: headline image posts, with the article link in the first comment ----
+// Settings choose how a story is sent to Facebook and Instagram (config.socialStyle):
+//   "link"  (the default, as before v3.0): the lead photo, and Facebook's post links to the article.
+//   "image": a headline image made from the lead photo (see drawHeadlineImage). The Facebook post
+//            says the full story is in the comments, and the Zap adds the link as the first comment.
+// A story sent in the new style carries "socialImage" (the image's path in the site repository).
+// Stories without it keep the old style, so nothing already sent changes when the setting does.
+// The headline image is only ever used by feed.xml and instagram.xml: never by the website, the
+// article's photos or the share pages.
+const SOCIAL_MORE = "Full story in the comments 👇";
+const imageStyleOn = (config) => !!(config && config.data && config.data.socialStyle === "image");
+function facebookImageTextOf(a, config) {
+  const own = (a.facebookText || "").trim();
+  const parts = own
+    ? [own, own.includes("comments") ? "" : SOCIAL_MORE]
+    : [(a.summary || "").trim(), SOCIAL_MORE, hashtagsFor(a, config && config.data ? config.data.facebookTags : undefined)];
+  return withImprint(parts.filter(Boolean).join("\n\n"), config);
+}
+// What the Facebook feed carries for a story: the new wording if it was sent with a headline image.
+function facebookFeedTextOf(a, config) {
+  return a.socialImage ? facebookImageTextOf(a, config) : facebookTextOf(a, config);
 }
 // X post text: headline, link and the same hashtags, within X's 280 characters (X counts any
 // link as 23). Tags are dropped from the end until it fits. Buffer posts it as written.
@@ -721,13 +743,13 @@ async function writeSharePages(articles) {
 // text (xTextOf) for a second Zap that sends them to Buffer, which posts them to X. instagram.xml
 // lists them with the story itself as the caption (instagramTextOf) for a third Zap, which
 // publishes the lead photo (the enclosure) to Instagram.
-function feedXml(pageUrl, articles, config, textOf = facebookTextOf, about = "the Swansea Labour Councillors Facebook page") {
+function feedXml(pageUrl, articles, config, textOf = facebookFeedTextOf, about = "the Swansea Labour Councillors Facebook page", headlineImage = true) {
   const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const items = articles.filter((a) => a.facebook)
     .sort((a, b) => b.facebook.localeCompare(a.facebook))
     .slice(0, 20)
     .map((a) => {
-      const img = imagesOf(a)[0];
+      const img = headlineImage && a.socialImage ? { src: a.socialImage } : imagesOf(a)[0];
       return `  <item>
     <title>${esc(a.headline)}</title>
     <link>${esc(siteUrl(`share/${encodeURIComponent(a.id)}.html`))}</link>
@@ -752,7 +774,7 @@ async function writeFeed(articles) {
   const pageUrl = pageUrlOf(state.config);
   for (const [path, xml, message] of [
     ["feed.xml", feedXml(pageUrl, articles, state.config), "Update Facebook feed"],
-    ["x.xml", feedXml(pageUrl, articles, state.config, xTextOf, "X"), "Update X feed"],
+    ["x.xml", feedXml(pageUrl, articles, state.config, xTextOf, "X", false), "Update X feed"],
     ["instagram.xml", feedXml(pageUrl, articles, state.config, instagramTextOf, "Instagram"), "Update Instagram feed"],
   ]) {
     const existing = await gh(conn.site, path);
@@ -1092,8 +1114,16 @@ function storyEditor(d, mode) {
       };
       const customText = fbText.value.trim();
       if (customText && customText !== autoFacebookText(article, state.config)) article.facebookText = customText;
-      if (previous && previous.facebook) Object.assign(article, facebookFields(previous));
-      else if (facebookBox.checked) Object.assign(article, newFacebookSend(d.id));
+      if (previous && previous.facebook) Object.assign(article, facebookFields(previous), previous.socialImage && { socialImage: previous.socialImage });
+      else if (facebookBox.checked) {
+        Object.assign(article, newFacebookSend(d.id));
+        if (imageStyleOn(state.config)) {
+          setStatus("Making the headline image…");
+          const lead = usedPhotos()[0];
+          await addSocialImage(article, lead ? await imageFromB64(await lead.bytes()) : null);
+          setStatus("Publishing…");
+        }
+      }
       else if (sentBefore) Object.assign(article, facebookFields(d.sent));
       const list = [article, ...fresh.data.articles.filter((a) => a.id !== d.id)];
       await writeSite({ imprint: state.config.data.imprint, articles: list }, fresh.sha, `Publish: ${article.headline}`);
@@ -1370,10 +1400,24 @@ async function postToFacebook(a) {
   const question = a.facebook
     ? `"${a.headline}" was already sent to Facebook, X and Instagram on ${new Date(a.facebook).toLocaleDateString("en-GB")}. Send it again? If it did post last time, it will appear twice.`
     : `Post "${a.headline}" to the Swansea Labour Councillors Facebook page and X? It usually appears within about 15 minutes.`;
-  if (!confirm(`${question}\n\nFacebook post:\n${facebookTextOf(a, state.config)}\n\nX post:\n${xTextOf(a, state.config)}\n\nInstagram: the lead photo, with the headline and the story as the caption.`)) return;
+  const newStyle = imageStyleOn(state.config);
+  const fbPreview = newStyle
+    ? `Facebook post (headline image, with the article link added as the first comment):\n${facebookImageTextOf(a, state.config)}`
+    : `Facebook post:\n${facebookTextOf(a, state.config)}`;
+  if (!confirm(`${question}\n\n${fbPreview}\n\nX post:\n${xTextOf(a, state.config)}\n\nInstagram: the ${newStyle ? "headline image" : "lead photo"}, with the headline and the story as the caption.`)) return;
   try {
+    let sent = { ...a, ...newFacebookSend(a.id) };
+    delete sent.socialImage; // a story sent again in the old style goes back to its plain photo
+    if (newStyle) {
+      setStatus("Making the headline image…");
+      await addSocialImage(sent, await loadLeadPhoto(a));
+    }
     const fresh = await readJson(conn.site, "articles.json");
-    fresh.data.articles = fresh.data.articles.map((x) => (x.id === a.id ? { ...x, ...newFacebookSend(x.id) } : x));
+    fresh.data.articles = fresh.data.articles.map((x) => {
+      if (x.id !== a.id) return x;
+      const { socialImage, ...rest } = x;
+      return { ...rest, facebook: sent.facebook, facebookGuid: sent.facebookGuid, ...(sent.socialImage && { socialImage: sent.socialImage }) };
+    });
     await writeSite(fresh.data, fresh.sha, `Send to Facebook and X: ${a.headline}`);
     await loadAll();
     setStatus("Sent to the Facebook, X and Instagram feeds. Zapier will post it shortly.", "ok");
@@ -1434,6 +1478,7 @@ async function unpublish(a) {
     const share = await gh(conn.site, `share/${a.id}.html`);
     if (share) await writeGenerated(conn.site, `share/${a.id}.html`, removedShareHtml(a.id, pageUrlOf(state.config)), share.sha, `Share page: story unpublished`);
     await deleteFolder(conn.site, `images/${a.id}`, `Unpublished ${a.id}`);
+    await deleteFolder(conn.site, `social/${a.id}`, `Unpublished ${a.id}`);
     await loadAll();
     setStatus("Taken off the website and put back in Drafts.", "ok");
   } catch (e) { setStatus(e.message, "err"); }
@@ -1454,7 +1499,10 @@ const SOCIAL_FORMATS = {
 function wrapCanvasText(ctx, text, maxWidth) {
   const lines = [];
   let line = "";
-  for (const word of String(text || "").split(/\s+/)) {
+  const MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December";
+  const joined = String(text || "").replace(new RegExp(`\\b(\\d{1,2}) (${MONTHS})\\b`, "g"), "$1\u00a0$2");
+  for (const part of joined.split(/[ \t\r\n]+/)) {
+    const word = part.replace(/\u00a0/g, " ");
     const test = line ? `${line} ${word}` : word;
     if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = word; }
     else line = test;
@@ -1478,79 +1526,93 @@ async function loadLeadPhoto(a) {
   return null;
 }
 
+// The Swansea Labour / Llafur Abertawe logo in white (the website's email logo), built in so the
+// image needs nothing else uploaded.
+const SOCIAL_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA0gAAAAxCAMAAADX/Hl9AAADAFBMVEVMaXH////////////////////////////////+/v7////////+/v7////////////////////////////+/v7+/v7////////////////////////////////////+/v7////+/v7////////////+/v7+/v7////////////////////////+/v7////////////////////////////////////////////////////+/v7////////////////////////+/v7////+/v7////////+/v7////+/v7////////////////////////+/v7////////////////////////////////////+/v7+/v7////////////////////////////////////////////////+/v7////////////////////////////////////////////////////////////+/v7////////////////////////////+/v7////////////////////////+/v7////////////////////////////////////////////////////+/v7////////////////////////+/v7////////////////////////////////////////////////////////////////+/v7////////////////////////////////+/v7+/v7////////////////////////+/v7////////////////////////////////////////////////////////////////+/v7////////+/v7////////////////////////////////////////////////////////////////////////////////////////////+/v7////+/v7////////////////////////////////////////////////////////+/v7////////////////9FAhBAAAA/3RSTlMAAgT6+/3+AQP8+QXP+L0IZgaX93BxS76KqxDmtMyGew2jCtPBB9/hwI7O11TpnVwR6OcJ1hdC1bGciLbdw7kL8RLv0jinxL959hV/m9k9RuVJQUW7FmEvT8Lu4BkaWg+AiWQrKKj16u0MoUes3Bj0y5E5h5CP80wONNtA7LqS0FKt2oEeIJXiRLcUE5NVg1HjjSqfdCkbJoLUsDDF5PJsaLNDMyfJNiPemoQtYtFQzR07Lrwfb1vKWcjHfSKpfjyMU3OqZ2Oi2LWymWl6XpQc8DWknjdNJCyvrut2pnKYi1igfCWlV0pdlmt3MmVgX7ghTjrGbWpIhW4+MT94VnVTLP2rAAAACXBIWXMAAAsSAAALEgHS3X78AAAgAElEQVR42u19B3wUVdf3nd2dnZldlhhCCYRmSCACgUCMJAgSQFoo0iKE3nvvvfciHelIU+mIdJAmCooFUMHee+/9ee57zrkzs7ON7EZ8Pvzk8hOXKbee/+n3DmO3yq1yq9wqt8qtcqvc5EW1QVH/wQNQVCxSmE9LNF4YsaT83R2TqGPKv4qaFCq3UPX/e5HUW3Pwd/JknZ1JNpv0z+YHEpbIGELBkV273vGn7f9JT/WiWK97b4fF7BQ2s+J3bb+b0jIsHCnsxbZdTneNja3e6Zr7xsFTFP/Lj52BjlV8kP1LGDQpBd5FUmz/JsGkMGUyl2VeLvV/u9zSdYk994e8xcYe4hqXeZmwWu1YIJM7ORV7tRNM+luntgF0zMGPM9u/gpJUpj68qni1umXK1K22afqimco/GRXz9y/tvnT/oIhAUYK7XHxa1P8USArrAD3FsnRF96VtTlDjKppqHdtEMZuN7RvbY+cJ3y7ZErHYAoH0JbfLDl4+HBz90Zs7ZYcofHHnGzXmb3fiUK5F+Y0xP3TMxZ/7VwAJNIn7EgwexeFHTP5fs/6pstjGCnK7087viGjp8qFEqvE/BZLCTsY4ZafTCeQMlM2PMJUJLLFD/CUJKH5FOeDmjS19Utmq5PPjziefZqr/oG8jiZQvjFZX1oD54VxDHLl4LFNvzGBSZnMNxsIf8qlQYUVIIpW6kUC6WS15hSU2IR4lU4H/w5LUmPcPRRICyQF/bnYgqWw0dyLzkp08c8hgnk+hxl8+2/ie/OM4n1aqRTzb2Q6ocLSXMlX2No3tw7wDSWJNuB1bFSzTOfbGaHYq+xo6gNUe9aOtvwFIN60upA7gDs3JdXGvAZd08SHKPxZIB0kiLbnpgbQM+ok8vMzzHaN289cYCqFPOE9+6Z2ux0slOPlLjG3kMXyZFUifchcoSv3yDCSFZfdG3UPmDRp2KXXH+STpxgxZYpu4A0Yjc22LFZp/B5DU7Oy0+Tejn4F14S4nKhdG0Rx2Xoip7JZE+ls9DVORh2u8SRT8/oZvZDbJzRLi+keLu3vsMeNZ6aacT/USpsoK0NhuzzOQVHZGtPos/TNxzI0azEz0XwBCHXyotXM3Hkgqm+JJ7nXMdtPxeYk9kil4VPMl5zZufOh0/gnwu90MJt0C0t87708S7ReJZonsA/vi2miqbm2/Ff4XDaFSN3uLy61AAvEnbyyQRsL7Mq86n7nBraHcsEn/L0dLD8loXC3LLN54IEmsHuimd958QFLZWZwDmdfrq/dt3kf1+NORCyTl+vHcUHcjvZ5b3DgMIAWpwAKk0LX/pYC1/7sSKwrWObe3YRBquJ0vZ6raudNsvmTsy0SIEhs0Knkf68l50RsLpO1UQ0+9hhtGjetQ0MXIKOwWWnp3w4EErs4qAKTVN6NEKg5D1fgmWA4quGxLr1r+oY9ATyrxS6sRAScFwrmKEc/1jlAyHpCMilQfClBMnqj4ZpEo3uiwr2CUvG+EyOjJBUiKGXj2adIEknExINvGbE/xYeSWSQi8Yo7fb9wmkDQwd6Cbyzi/i7GTdl5885AyNUqWjsZhdOTp7A0YSJ6BpIjsHJ+JVcHXgDXkgVGKZB8pODybcbSP+j3KnRqvZ1FmfICkhK5BUa+fSWS+aQO7UZODSiS9DumvJzTlsYptBKRFzG12SMpLykliSrFixVJqBSFCDNQrY/BuNAbALdEr/a1iY3xol27E440xijU2qdBES53xjWKStapwgSSaqJWi94WZKyeAlIgkEJXi31GjS6n0ns3MPIgg6M9YaXxZ9QUS+Ef7QzdHgv9gBGMflvhWencGUzqfr8yi2Yp8vHeSnFcg+XAJxfyt2NgxIuyGIAeFiAwUs1bVwvypXE8NFAqjk89Zg0J21LfeHluAZCYmBUT7LXVbs5e86QGW+zZ2DwHJDXRh6bgPwzW4VsDQlBBXAhuPHEvgxulDbtjLVqMIquxUvfH0LsP361chzNl41fTpjbsuMjmB9FnJLtOnP7ASL/T9o1T67t5xVeOSa2zq8qBO+xKbE9t4+vRBMM8nzk5cXxXuVqs03qRC6H/2xZ51k+OqVq2yOCmjU7aF7NIK3T0Qb6yfePaED0X32PVezeZVocSte3u0FMyOy0UidVg0onWNZOzp7jfPjTFRKoAUz5Q5yyokx8Ull9l+ygoX6ELHn9acp/dKzGoRbbynsMo4TSUfNHuisEPGFYkNi23cZccjuCqvDFhfNa5K86veHiOQ7LxKFmODXn9qNefvsuH5pkTv7TX08qe8bAobf6cLTQ5g8HkAEsFe6by/Rav7Wv38fW1FXCCCVMrAYxp/KkJVCwajtGnRqlWLsUFpqFhznL9k9hnx5HPeyr1AAtZU+rGfoYa1ih8jwr69eB+U/uNrB2NSMNfR90LbhVcAGtnDHvSLVfORSET2UR1b9odKfv4g0cIgQ9B8iGgqi/4dp6zFfnduVQSrtNZAjoGj33wWR2WzaMkMF4zK3kUl2MvzJPaBC0cUN4+p+99pb3r8YPV7vZDChBQeDm51/jzrPKmXEe518nTdjQGz0zjTGgVu98R4GqLEUp+r432+Ucko44WsXfVjrG/8cCoIkq4HpNSfi9axVjC7m1EBAamsbeZc/Tb8XbSjWbvK4qdbXuQV+uvzLLG5RMDfmZMnrmj8FVDx2HIOwdavmZJdj0DBnd39gVQGlX6+qyXnNdgpEEupiwbysr8Uf2gPX1aN8wUj8iqR+hYeWr+qR/hgeyc8NE9/Ib7tJplGN7BB/Zo1E8oXZvdPTqqZsHeSl7hU9iVcSiofy9AzPnRvQsKQYaCsSE+VcCGsE4KQITjSCJ3PsIcJ+g28z3iBpCytFCdj0/bDDVOsyp/E+hbcVkfMevJre1TRVSCPotsS6icdgLHF/1lB5hAnWMakMf+tQ97BXjWxJJR4Vm/qg18HVMgUfude4zK+B2mlsp/zJdXM+WGuERBV2IwG9XNq5hx7tbTPlZya67Zi6EFiSzPG2akK152ne0QslCTKhtL4Kub2mZuPuQsC33XdolGMesQ4HHYNjGPJQJbHEQNrymZu4Biet2NxUDy36SP4kI3t4DExfJaSgCEqDWK9EPXVeHti3zCIITDpDgqwO2T4oYnwiMS+rc9lTdOoOg1qm0y1wX9vguKgiXbs+AbnFwORFBpIKnsKqU2vAHoKKsLTViCtvrweXP9mRwc+oteust+Bj2t6wBq7BFEqSdHDJx6Ypo8tQEqnKy0QSAdx/LHsRDUAlBMobP18pvgCaWAqMOoJz7PjnJ9ktXD5Z36UClM7bgtkCvC1bEQenA0Ku1qyLCFXdBh+rm+ByM9eNdDCDTgJpulQnQ/p21hJujSXgJQEE8LfYErHb9AIku3gpZCCkFA6kdBXLHoyxpe1nRYBLYDUmFWXqQaYWyefttkcAODo/tnQK7Or63bSPYWlzoY551MY25mP3nTx6Wz5YqzfMoDDqNi4FxV34T9FHYiz20vDOLYgbGXeypQFnfSYcX8f6SDzxSkosgdVcuk9hAwN7umaGqHfWmUZpN/2msNsVm/L/N6o8WnXqDqFxQ+kYLgGKSA28doLNN/PA/6e5HbNoY8Px+HiE/EVWhKZrxvA7Uj0HHVbDqFSCgIqbA3EFpF8iRUh+ZJQhIjEOMjOcmr6VDnhhXEdcJ1V9grmk+nhLnzAwT0PB4w2NJAUNiiOaw69ZhyOZudviUnNhx2vOg6YB44DQI0drVZMF5FfvA4tAwQpEQH+BuJaoIP7blqKwhYgFTeu2FghlEgvJd4JkVcN83GsviaJPQFAsgPnY/VPMdapwtu6vggkVFf7mKUl8wdS2YpGkbu/SZsATiB4lOYE6HPHFNCtzsHA7GKdKPjuAdI/zj2ai7e2AmkVXXqGgNSauzwgCfY3p5A9NL0jUNBD1lEdpJV2HRmB0MF/8eKEgCTz0ccxJwnYo0yz5+xkeA0V8H4A23RSZ2XkX+32CEYbNZDbPWDMjW4k2gYzvgcQikEwYgD1EYkHRuG/9fEiE3Tw1vFQRXmgSw9ICJs+ee/BwDS4UtIE0iy44sHpVNmK9jApyCaNfrTuEBmSVNYCgQp5KnvQNlL8uMxT1KhEQptmsp6OrOgKSHueBwFIH6OJGXN01tAFS5KIYzj4GXhN8DZ4DQHUaNTgwU7CooMfwo5/zAXNljl2+NhuF85TDjmfgTRJZ+ydMWJok/b4hp2/qgv7uvjPsm+OXDCyXyb+dPA1EQBJ11f5hAsjFkxaUAMrgICKSCrMR11zQpccZkft/AWxpCm7MasGkO4R95yIsi5CfOYGJJnXz4D1FEyovGIF0lQOgW/g4uzpt0gbUNys8/gx0S9WrFDuZUDWhSwYgDqEPxEpkCS2cxSJVJ1hkE961DUGGeIOzn0k0i7WmNhhfiuQHqBLxSnTIj8ylcfdQ4AVIPZi+OfBpvVXIpU1cGtpDK5dBTMgJ4DE7UU02WGwRmw45mVDX8/AOZJNvgltQyAaMRxVFiibT6pdFQhFprzA/t1FUpVlANswMUcwDsMY0IiVV4IpfYcG8jjT+VNUU10WHDZT486TSloZnl1aDjMQNV2xl3GF8ydG5GJXmHSMzB+ZP36X16WCegmumUhQsbH3UWyhLdU8RYQ51lJ7+SRkKg34kLdWiPemoN2j0eobQIKaS1SeOePAyso0Eg3cupKQg+B9GaZCde4enzzZm3djqB/jasN0LamNFad2wd8Ovgd7gapZ8qeba1GnD7SGipx8wyP+SLoOkCTWo5H91SPZJBDjYzktaWUaIAEJpFzv6V+sPDBjTwL900l6rMpOE454csMV+w4cuGs7JPbgvWFEabkBCYjIAWsr51tSffisQj6O4WZTB8swF9Gs2yamulnBYWDEvRPXZ8KEEfHMduLYIRYN3HaAVZkK00Yih6CTJz++pHrXrvUp4cDO32RslzyhTh1Bsr3a1alTZ4JWmZ3MFUgy3w0uc0HqPpl/3pEkUONnUH0E3ABZvGI8pQOJhLynfFLC0Q2EBeAp0ULLWI70C2/sXtJ1+NuLRdZF+0G49ggkmbd+jaPWTxbmgWu96rTrJSBUB8sEO4pSiY2VEYGrr/zyTslKVWjpZHCeQTIj6oqvZ+upwI8JGILZvVVXJ9biQvKYqzDxJUQwtVH6L7ElN3mwDvSkSpEZSa1I6ULO1fqVVMPJzJbaibm4hZxoDQ09Wh+58WZB1OdI9+0KEy+xlwuTcwELBuThT7la6GrVgQSiXhHOndU0tOQseL84wf8xc12yH6LpKz2NmERj2g0N9l4XYnZJYlE6V84yojNsZm9C7MJAmgrtbFDYmZ1GSIyxiTSCDPIb5BPyqdojYrQAcxJ4sWhyXh1Fuvadhql2RKOWgdMp4QAJ8ZmvWdCwTcfb+Yal4LJKXgs8seLuc08MY3OWD2u6afQ75TWXMEYb5AFIKtvMG71WcZ4Ycv/XyTwH/2CtDmlpWXVpfs9GdUxLSxvUl5XKFUi6rcWbflqqy5/vfR9AXLD8aP7w5sXQ0ihI63W7P5CAwBbMRAmbNlwTms3zpMefaEfkkvwJif7405w09pG4JggknDy0qsrfUapxqZe+ZR06Rv1EA23aMXsQDqC26MEzvGmX322CRpqIpdvBWAr4Ep3G4tjYc0IWkCBWaZrEJq4S8OsNgaOJK4jJXkNyALt/bKRIOot6K+qfTl5meRb500Fi7kbYOLrThL54CVp6dSPq/CWRQlUIxoPE5T/rlqFiM1zeHcib3ugDdPkTkNCbA7ehJLIj1EGOsnsbyfGlwHbR4rQZZv39tBBD3MJhK7ExNUiD7KErlMyIj0STSHPw9/3xcl33t+INGLvJ9iQ7WwcSrO94Fo0dhRhLTbFeiVDLcbIhR7VhbrwHsuOcGMVjiLLcgQQ4ejzeEpu1hDsUiL/UdEtsek0bDKhHU94Ties5BGrc/bSknWfnKUVI/aq7GUNnu4S/Ve/jXgLSl2J2bOEBCRa6+VehFB1VN4yWETK2xuDU9Nlnhk2K6Bb+cRGzUaGnxLOGSIi7F2huY4ZRGBums6vgtNnwug4kEIV3Frb0rhMN1Mf9DaLlUKIeCleZOx+NcJ3uQHWAYFHNnkzoiesxgHpHNMyRoNn89YI3KrROKusAdgvcaRJh2Fpi53qhoxptfhjF8fnIEGyg0ThoylXaIQNQ29Ede7GNTMSoaSjCqqYIc1w1o1sSRfyIygSQYFpP6TStsNpxHL02m4GMB9CEzI0yKJt0SmGZOSBhxi1CZW7dh6QbpwJFeMPGfqJZ2B4RkAyfJq1odw0Z1DRaEjH5xwyatbG2Aiz3EuRxUhcYXk14tS5dicWwRu5Aknn5viGiNuClvcDTB7Hv+YUx6Pa/wvfeC4hKu++pLaWF5rPZmSf3t+I1d8HEW0/dPUsxWFaeRnqbmODwgISa2EpxYIoahDeNEfGTtmI/lfAB32YueRGhrk3Upx5I5QISiJMPg0dWTiACXs6i9cnTFZJOcE8ACXNu4s22gR4+oYH6BWThf0ZE1o1BB6i1KgT5lwuurKfVjoLfFUbjgrQvTVwqahzBthUjOQrwn6n3GtQDGtLsMREmIqlsbAL6olFbBdOv/RHoJQYHsBsDyEwgk7Ataw4XGj2Cs4EKpyVYCCOVdOuxPrragAJ1IIFXOdrH9ISbLWHiSgoiW9fSEkdWWN9HUQDJRhwYWj5CyFpieHlU/eQbJB2kqU8jAxIKP1X3XD9Ikv5O1QCSZUO06Ahc2cXYg41INfJ6bNGt7yBDNxwbCZoYHTL6qbKlg/m0N2pw3vu2YvDuS7zcPpaoy3boq1Ikj7l2qtUYa01TWFD0wgBSJBKJt9sKwAs1hFeI6BYXE9AXut1cX4kke20rld0lssQLQbLuR0TAvdOM5m2gyjtI3zaABAvUmdksvassgOSbImTJS1NZSyFCSzNygIM/eiYZ7N3QTitaC1OyyaJQIXCHD8alMEi+xxma5V3+1GnE8X+LNJMKBGKnuqgVOoV/dzsmy6xsh1RQti8yirLQ0uBH2OPYmdtwG/QbNNufUdNGZlxqfHx8LfdR6oIJJMy9Ui0bjxFIdwHmLzvRvwcSsPXCWoZMA+Imw2xgSlSteCp9lWEUi7sitFpRkRtujmE/0pQXiAhI+oRLVPNaovIKBpBI5fTiYYAOYHafMPq8W7JVNp5WoEox+JkrkOAghWh2nRTbAuAIcPLpBQY3aj10eCbnd5NaLZESCjTtymuuHSS2AcuAEs1G0EuF8gwkDXaKu0OrM0Vpppbp7t0epNs5uhteuSKEleTaXmYaXY14VD/gpssIdc8wm35yCnqAsXs1TdVOBivYZh1oUCCJpCiqRWUvZlKmAABJFWkcZ0jpvIJ2ySrMrsWwlo0ZNPwE2Kp1SDBOEco79eNJ6tmuiHNtof2owq8OJgcwhleuoH/+caJ6jGuPp3hlFLJiWkY07zB1mUwXEEXSjDMl19z9aDko7T2cW4FEeV0BQIIaRmJshtwc5YYvFfloKjlawGHSvpxR2q8n9oWxWjSbxjQr9GF6vvVwvyzYYpECCbSdxJ1PvZ2egxW0j6Osfy+QuHOtSbM2Vp1qucLAeyKcqJb8sQ7C97QFHssVSKgU2q6jVZ+C6fbwd1jpWJ5TfFwfF296+/CFAka26ugAzptEUi33lvw1IIFAWhmSFSiCCmVwrEZjvqcNqYZSGVQvkBAZFpHRj/jLZKDuvQSpVeYEqWyYECfFmAASUJ3b2nbuEklhaZd0INnYszTyEbjwYxYjDY9msWjEJJCjSAR4LjLwzTgR/A9aUlne9knsiUgogb75YEYjI2r6PAjet/QFSMS5deCOzf7YmYEgQUrPxl97JfI+xn9SpJdPgMIXSCeDAQn+VQkjYGiXAXLubobItcGGZd9QhyiUrQz3H95e1el3IxIgqWzGyQq+9fsASW5jmclPiB7eYzqp+aS9pLWjmUcWEwaQqoe0kLCueVUozQ/4Z6cikpp1ec5/X3jh/Si0GF9EZpWnXDs0j+K/qFhqZOtv7rlnYvH2xHLyDCQ9whdKl7mfWt5tM1JgKpIDXBfDBpCKewchQink2C22noyUGsUn3qOXuTmkCL4+TweSw7pBOBSQkMMq+1pubPzk4zDeuUlkMxCQ2tJgD+sKpcwndEBFFKImM+BK58V6JBTqJO9q/buNbky8MI3mbHuetreiPvFBJZwFtLOAJ4jMqalQWQ7iqxMIhNnY9veo7ziFuQ032+RDlmT3uMzsDV/V7lAQ1U5Fe/+z3uTeALvMKXLwVJomBLKlUBxwGbSUOIniN54YzZknIMGaYwRec8XYnUGAJPNHoyzq2/MEpH6MNdSrU30T5mmMwSTSM75A0iAdVQ155hb8OQzqXFc+h0Wxpyd871WAOgxvh8GgvAAJjNpFRcvKfiwnbCDt8AMSREVD05OJlLumtMWy5+NuMcRl5lh8ZQ7rGSsiMw9mO5W9OIE7g/BNiMbP14Gkwc7h3IAEHHbGqh8y/aoAIAHjJNXB3h20yOkoiRqAGtcHifpruAI6uxNRppKVEJR/P8vUPO7GUFiLOiJQeQbk5Wo67a0z+6AR9GzDPhjGq6hhdhFsWub3oYp2eQKmcGA8mWeenzataSNfIMm8WVAg4fizjldB94aTxFK5FTA4AaTAEV0B1Q+ijJjuhp6cGk3HVagSoWqHXn7MryPrufn5cU3LOv2AVCXLAqTKBpD+pOpmeadUwdO7EMzBgMTQ2eILpDMhVmNXGujkNkhwqObOitkO0m1rb36UEnfVfW0XvC7C/XkAksruHYL+EVAZPR6Xy+XRIgPSqgAgvRFSOYUsCo8fGCjqifqLFUhe9V7ILHjHtYJ2MeHD2EujYJYlrzLfVO0W5QYk8KI+gFkAssMlxuty6kBSDB8imjpHkXJ/gVmm9MFlursL9YVE0gCh45ZeuByUTPR2ng9cADNrfAxR6DvQVAFK4xmL3Jkmm4iUcE0bT6rMg4nsu1uP+w89smUGHLumHPP32rUMDiTSQLI/G4JJbKRNgsMKWkLXZfOnvrrfWr469xtiF0+WcGoXPvujRy13PKTsR+RskNhvhEJQzp8rvHOeLYpd83M24Ei9qt1FQ7U7TnSVZFXtBmUS0/0+ULUTOwp8gVQx6GqAwy8nGtf6IsQOs6teyoanUmb14jUGXHlzbyZOiJ5LECmQVNbNwzHDVsuTRJJgV67mB6TnruN2fEBwc6dmFFlIhKppIrYdsENWZQuF//syuc2C8E0nnzDPlEgLcwESxFQaIIN0arK/RFKEFklGyYleuNgtgKhLoXbVvi8jkKHkJDoPLpG2/4WTS9yQRSh2zLpxxCD8uqHzmzwdwH+QSNpl1WqO/HIudnWXwFHrLCOl6YewgUQSUDr1nof4ux1AwRbRNNUNONsGoiFxpE9vKCxu2SiXKCIgvSqiWl3MfCF/IFlsJJu+jQScDbtoOopYgbRyFCX0tgmUSAqF08MDUk+++sexUd3iLv3JTnkglmKD0Gz8z03K93GJjDQn5plHDCTw6sZQZEHmde6ZdbLikU6v3E20HCaQKOPbD0gNQwEJ/MSr9ZO9LMXI41O9QDppBdIimiFweqNnAda06ba9JaxlyOTHO5tAqpgrkJ7G7GdMX2u6bGi3hUcqXmykOxsUSbdOIPj7JcIHTsO06WLwYTY/jiKhcHiFHhZuVMKvbGta6i8ASWV7aADbcEMDuvEAlmVwYe9Fnd42GTv0x1YM3vKDCK10kQJQDHziEgVk64cPJArDKmxrUYph49QuJV516QAezWEt0UIfkPlHjL6hAJG52yICEnjz+5CPE6Q1VaCyrXYfIPlwPwllLgl+jJhxkr5eta8VpZ40L226v81tFJApLpL3wwBSUVy+KnbsUnmZx3yNFzu02fpdycnQr3bt+gzm5ECNVCJJR0WErnm3LP1ebK5eOx82MTF8IGHGs+wHI6eIa2BGpdeEes1qI/1KfQWLFB0twfP39KTV3IGE5EpBG150i1vfqVrHABIkHVFizOCrgDYHxUQpq1zGqNp4ioTeje7RbkSnFdx/8RwIm99+xe/ICEvCfhRBna7BtzHQ+YG1KNF2AQqni3sQWfIX6DOYTL4VI9AAgnaxbxzp+kDSY4eFaCkg/pXSnrjVmUBKOStiMm7FSKodESGQRHQO9violnFagYTeTjMil1WVZmEhY2mvG8gwWxA5H+uQ5V2gdW3rDTd+aSbk5A4k3LQBe3yOdDwWBwK5xKrh68g4rvlJqz/Ssud9+26B2VBBZClCsC1XhF9qXEXrAYqbzv26PpC82yggg1gEX8ICkgSubC2YbmakhhpAam0dxKe0lHBAdGkR9T4ZNC0yPCAJfgRXdqADmYb7sGwAiRm50f1ZU1ShviTnWD3E1Ku6E2kjbh76Dyl5ng/+8slZkuU7OUb8bhZSQhdMaKhWGcXPeyJXdSGaak1oo5FQwEoQ5Xv3SqE/LxwgWTbiA5R+oOmBLId6NO93++z0lVQzGf1DI2KuSALB4QNpLWUZlzW2R9rYJMGHTCDB73hmJOJ1o7mVr8Fza6hL/cwUIRY/zQh/GOlcw43GbHQhXCChjAWi+x19ONxI4M+83xJzqTxETwwLF0giE5NjAna08d4PuQAJ6NJMpIM80kYkucMBEvgWRY5Pv9/HNzPKH5d3OcnKBmXV3I/Uvq8FqutoQtPh9jf060IQAg4TSHp4l1LrVMU4wVbmJpAOiayObHyJMjZVXFrQ8mibKHe0wQDmTpGG/J+/cpYjcOoRB8hTJA4JgvMVRFr1RgzqkRI74VlE80dC5YWcVI3vxT2vGK1SjCTIj/TtfqogjzCdDUYiSzTuzYEnNzNKGoFf3ZhbFdl2ItYm4IEIo3YgXP+dSPINCaSRLFG1FBv7nQA+IU2kv9rwWCfZB0hQfUFolgLbxcbRzd0YAD8kRlQY1E1MaEULFvPwnFuQA0wVmm0tCs7DaXR7yIcVNlJ+Dg0AAA1nSURBVJDITZM6o1fysz/9wD2g5l0q+QHqnioOnC18e3qBEtsjBNIImsrmxcz91DrfDw4kSonmmS8adK6KFQgPSMK36ZdKA+RblyZvsqQrNZxsEiOZjPJaodLT4C4bLvaU+n8RQwkbSBLlMVi9GTY6OEIHkkTbtzW+fTOS8F6FLl3F9uUth9FE2q1gH+m0Bc08o+z6ZzuENInu4pfWXFxhpjieqkZGPeQDSXoLjg2Y/DxDz7/GxK0NG5B1LiIglaA+vEafx4E+vS/ShXMDEuRnfIkfURFfCGK1y6EqGwNf0YHcXfKNdrIMY9+krxnBA/SFFUC9EqhUa+NyAVLXAIkkE4N4ikgeyKu1gKwFSKAzVxaKfWpxkc9/HIcYXZ5mpF0rfb/sWQG6qbQJuJRIcH9An52WyWQzRASkxUrGLJyLnsgpuxlJCTD51WmHY6VgQLIp1uIDJHEC5LhoU7geETMVDEjEvp1cHGakxzaTwgeSsKdkvs0GGYxmiQaticAzTN+gxCl7zm04s/40su+iIaWApnKoNZNPcM6QQDpELa42gbTyEgHpR2MAknLUCyQox3BWcx5ARaqrXtU6lEWfN0c9a4TQs94j4rK/bMmEUlQ1Qt9CS5zKRncO+PwhOGd1+FG72Af2EpOMRHPyweQ3nGWfiyM19Q1TYtMpYOMs0qO64lXU+cIAEmZ/P1qgRRqNXune2huBbkHJOk7e875i8bX6ps5sVij/KNgQDhnSTlzx/JitonR+K5Nr1wvIAkD69axnlg/T32J9pxEeqjbDChILn6eR+QAJOJTjiRZrx2758bywM6p0oCFWFkN29dwD956/IDroepj0hPHC2IaMwbVjvzgyQCZdLRIgQdLxi4NU3NkX/YadV+3stbaGcohGu4Kpdv2uJ5FOE1H06Uhgg2ohPhESSBK7l3MR9UVtBLQSOMaANi6HAyRIjRTC5XOf/oh8O7j8tgkkYJJtRAuwFzWZbM5ymKRLQTeYzbYkhUlzgMWIGnQdIH1Nw6uzD3QHeBo+gdNOj9YkUjq7GzItZG4CiawTJy/bABe3hb4NqSteKjIYudQesc+5mTgk9vAYox+U5p7VN0KJpDm8uQIUBrTzGoNELu+7QnQTb2bePedOSvBV9NeJcsa9lj61hAe66JLDAtITyBYyD09NT59a04Uk7uI/UU7uSN2byavMXry43CiapoMgh4YIRpZ5z2uvTcRoJZwrEBpIfgX3QVPKGVLNsalr0h+FWp0eXyBhDNNyIgREtg7qiZgZGMKSjTiFTB6ChkJ2AQMXmxeNF2XhQ4pAIunpzSAMeuLxKG6Ul+CVbEveKC2Ys6GnLau2pcyPkixAOiQkyhJdRnYoQvUEBxII5nLCY/qGLsA6DdY3L4QBJBttVIeZ3Omrmok4KBhGneG6sR+pWhuxs3pnOYHrT2mxp4g1iXnO/MabtOJgBe/GPv/ZUymHGC5PMpscQktXx9ix9rXLCiQ915ygu76YvlV2tBgy+onn6VrGVKFYlGlmKkLxc16ouiUC7wO2BGeNmF+eAjoHl2v7Ffpu0BN0kJbYxeaz890BUsKmS3fvEfxAm49OaRcmkOwOkzQhLwkORbEJ5TiDztwxTznBMy4Kgj79CSW56mlIdjsv+CGK65BAMgakn5IBOb6PbLDQvAYHIB1EcBhAAgw90170idp2oiwwdvtvQkcPZQWi0xK/aPSEopgnXtBlTf/6QHIXaiNcIMFsLNQVCqRLGKnYtsOyH9UpOsD9DfpDXBVLWe8pyCxeu+4e4e554Vp2x6wvGq/nDjkkkPQMUjombeGc/q0O5nBZDlciKSLpFA19f5raKMD8PLynA0nmrjcXzem/+fQoQcUx1wQjegbDkMC3zjf+uNV9/TdXHrkOEjFCAwncqckCA+ltob/PPZkm0hIgA3ThykGDVp5JR2LyAgn2w7QXO8s04/ALcCxjUozs9KYASmz/YAE/edOXc/B0vEJPw9YW3iZCIIGf167JxteRoNHyW80ajsLhUqBfNI03/fZP07lcDv1cLjiDfxqKNM0BuSgujce1AXHtsfOXkZDgOC54d7wFSBPhnh2g5WawFx+KHdMx7Hj2C8/fUaQ5KupJl/egLihOIgIFwmZwCRJBoCHgsY1ho6onBs4nCQDSr9hB34JAgi2xGiYZadAmmvUXQDGRPbyMKnyP0OfLD7ejg8MgOo97s+ZmmfZ66iTMvxCBewyTyl1UxXC/fkaRUzxADE8oyhydlum0e4/jgqanhADSk4LazK07Eusfu+bOIhvH7ktlUW1q6mcdBEqkwAD8cS+Q6AQFobS6+rTrY0fBWgNP2QkFpP4ksEyRCk6k3o2QsnMHEsXTsIc/BhjpHV4nhfFVuKGrdrKh9FBLLtjZLDKI0ibToQ0WH7ozBhMbQwCJoOfwft8JTPcWghOAetOnTyaGsntNM93fRqIGTeRFfRQiRkiXfjUvdaJMEGt2BJBAJEACIvlR2EVmaXow1btTFBOvrFq52GmHolo1zL2rCd7jHC/0wH2JQGqnkJCGk0SaYwFSA0oNngNU/fWjlkadfHFBI5sBVJzLd/scBDlwVRrtaFzVyzy+cXZlxg5sAG7WJBBIy4OpduloxJ9ZbFbQqGQtTBKBs75s4huyDjz7Zt8a84GYUpJ5li106a5jZo8g0NOMWY5bWlTGe2viF+Rt9h4QCX/eDQGkqWIipzwcre+WJdf6uebOS9XWnXdwXXIGftbFP/5pB5eVNbOBPFR0mg7qpx4+7upRxEdQIEGL20nSQ5+JjTr44LazwwXSp2ThXDrg798Su7ngzkxGWzl5uUKg9NOJgSjs4Yi6TWYYaBAgiT7OpR8aqIEqEFoiwQuP2Ql22F/N2acDA5ZM2XUCGy7YCtwWBaAOJPJ206J5DOmAm6vFJfs17wbSTjKZ95pmfG0PdPS1EQaWpA8qL/jmTviALJSiz30f7T0kWGK/X2lSqVKTNx9j5ibWlU1eyoArv5pKraLMeeHw6rp1q9Uf/hhuhZhZqVLGe49gJWd6bq+U8XQPy3GB//2wSaWMfqQ4xg97473D4rO1a+6YE+894xuz4g9s/HDyauxP3Sc+f0zEIIBjf/s5dXP37YdoN/znV56t94n/WOEsl3rQZd/S5M2fiC7G3F+vDH0ntyBt832l3rNP7yAAN7792XpfYdxj7Mht1WAoj5990XLoOHbJdu+OHOgtvLv8smS9J7HEKS9NxlqP3nEKjZtD9Zo0ubIfx39fzyaVmnwY/AgNFdiMB7ToIS8/LWYyVWX0KYKUCwQwu8hc81gzkNG1EyBtITe+IQNywWMpS1B/fiKBjhIdNdVpW8EjDgdVHhRoGAJhYA84B00gdf5GPE4SFZwxHwN/8XgoMYE0iOBncOlBazvU9UzA+DALyIUdK8TAywt6wwD2iWaIdGxkQIo3bjXvTXSXOvRMPVJAThOQxtERpf7yXALV3XjczjPhLL15R8WZeThe0Gx2sH2XAIyzDYl0dZRsR51kr2KCd6wTZgaPP1Wt6SoD6ZxTox+o4e6PCEiK9yAEfQ98hMceW49il8JuWVJCNypJPveMI8Ik78nqipqXT5JYKgg+SGzYaNb3AVWx9EhRg9+KaPysByX0P7SjGg2l8Gw66g2AmD2Qy15xXGeLVSJtD6ranWSUYwtqgqi5bVmv5C0wX2E/o0RaLtBQhoJKF717xBTlYB/z8V79TpBXRuP3EJAS/DPl/A+u5Rodo+aPMfJhyHjoVhLK5yOMjc0xG6lxm1fYIx0suseaQW7f+34aHcU2myRSQJRUYk81N6t6HU+WT8nQzAsV2jI8Zx8UVHNL8zbhgD/tzYd0rxYOjwxL3Sqr3bipzxHa6YsiTnTAcwwCvpsS6nsbQb6eod/XXe+K+YIU8K0OyxU8fkExr/orB6YX39oh87AhPYgd/AscihqkSD4f2tArot6Y/ZKMPFrrd2VYwPcdJFuoL77o45csQ7zOt0ogmWdiTk7rmZXq45E7F+uf13fe2Fj/ww0SREnKmTjMwhUlNmVB9Vj/Un0BBLJfnlQ9tuuIgjpNjDm0rGZSQlL9D8/RYf61Ti4ZvqCZqKjgyK6x1Se9bNnwK7H5H2XQ4z1vO4Ch6rGTqlcfKk4xOje0OtTfMhhnllhFbPOd4WmBLE1ilSdhR6tnsYeGVn/nl9q42Xt8bP6chKSaGR+VDuCaPboVSMLx5uSf9GMb4xSThnd0je06dH8QeZfyfD/ob0LSp9160BlUrM3JuTWTknLyl4QP78I63jVp+JL3Ew3ToxPOWdcR+y2K0VfYu+pDv/D5cARE7lo2LFofK64/9Zf/dMhj5p1yQz+jdQMaDX5P+auftM61gus8kEtnI+6J/rdCgsiywSbwqQgZoxL8d8iP2vspA+zGf6fYWrGiBj3aKchXXkJt5g49ACXvWT7+7Ur/0I+//vsKpoIoBoAsgLEmLUj+H1oLViTjhmoRn3SKnC49Ld+MU/0+IBfkcclbVbCn/TsTlOxV454qTuOkS6KRIDiBmvTxWhoLXTt+6806PNQSxNuq+YE3NbArAb0L1DpsZmKaqtwi0FvlVrlVbpVb5eYu/wcIy28X8YT5EAAAAABJRU5ErkJggg==";
+let socialLogo;
+const loadSocialLogo = () => socialLogo || (socialLogo = (async () => { const i = new Image(); i.src = SOCIAL_LOGO; await i.decode(); return i; })());
+// Wraps like wrapCanvasText, then narrows the lines while the count stays the same, so they come out even.
+function balancedLines(ctx, text, maxWidth) {
+  let best = wrapCanvasText(ctx, text, maxWidth);
+  for (let w = maxWidth - 20; w > maxWidth * 0.55; w -= 20) {
+    const lines = wrapCanvasText(ctx, text, w);
+    if (lines.length > best.length) break;
+    best = lines;
+  }
+  return best;
+}
+// The headline image, "news card" look (chosen by Andrew, 28 November 2026): the photo on top,
+// left clear, and under it a panel in the website's red with a yellow line, the headline in the
+// website's heading font (Bebas Neue, capitals), the logo, and the imprint in very small text.
+// A story with no photo gets the website's fallback picture (share-default.jpg).
 async function drawHeadlineImage(canvas, a, img, format) {
   const { w: W, h: H } = SOCIAL_FORMATS[format];
   canvas.width = W; canvas.height = H;
-  if (!document.getElementById("archivo-font")) {
-    document.head.append(el("link", { id: "archivo-font", rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&display=swap" }));
+  await document.fonts.load('400 80px "Bebas Neue"').catch(() => {});
+  const logo = await loadSocialLogo().catch(() => null);
+  if (!img) {
+    try { img = new Image(); img.crossOrigin = "anonymous"; img.src = DEFAULT_SHARE_IMAGE.src; await img.decode(); } catch { img = null; }
   }
-  await Promise.all([document.fonts.load('800 80px "Archivo"'), document.fonts.load('500 20px "Archivo"')]).catch(() => {});
   const ctx = canvas.getContext("2d");
-  const RED = "#E4003B";
-  const font = (weight, size) => `${weight} ${size}px Archivo, "Arial Black", Arial, sans-serif`;
-  const pad = Math.round(W * 0.07);
+  const RED = "#e4003b", RED_DARK = "#b8002f", YELLOW = "#fbe70d"; // the website's own colours
+  const k = Math.min(W, H) / 1080, pad = Math.round(70 * k);
 
-  // Background: the photo with a soft fade at the bottom, or Labour red.
-  if (img) {
-    const scale = Math.max(W / img.width, H / img.height);
-    const dw = img.width * scale, dh = img.height * scale;
-    ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
-    const fade = ctx.createLinearGradient(0, H * 0.45, 0, H);
-    fade.addColorStop(0, "rgba(0,0,0,0)");
-    fade.addColorStop(1, "rgba(0,0,0,0.75)");
-    ctx.fillStyle = fade; ctx.fillRect(0, 0, W, H);
-  } else {
-    const bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, RED); bg.addColorStop(1, "#8f0026");
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  // Headline: capitals, at most 4 lines (3 on the wide size), shrinking to fit
+  const headFont = (size) => `400 ${size}px "Bebas Neue", "Arial Narrow", Arial, sans-serif`;
+  const maxLines = format === "landscape" ? 3 : 4;
+  let size = Math.round(84 * k), lines;
+  for (; size > 40 * k; size -= 2) {
+    ctx.font = headFont(size);
+    lines = balancedLines(ctx, String(a.headline || "").toUpperCase(), W - pad * 2);
+    if (lines.length <= maxLines) break;
   }
+  const lineH = size * 0.98;
 
-  // Small "SWANSEA LABOUR" label, top left.
-  const labelSize = Math.round(W * 0.02);
-  ctx.font = font(800, labelSize);
-  ctx.textBaseline = "middle";
-  const label = "SWANSEA LABOUR";
-  const lw = ctx.measureText(label).width + labelSize * 1.4, lh = labelSize * 2.1;
-  ctx.fillStyle = img ? RED : "#ffffff";
-  ctx.fillRect(pad, pad, lw, lh);
-  ctx.fillStyle = img ? "#ffffff" : RED;
-  ctx.fillText(label, pad + labelSize * 0.7, pad + lh / 2 + 1);
-
-  // The imprint (agent details) in very small text close to the bottom edge. It is always on the
-  // image, so it travels with it if the image is shared on its own; it is in the post text too.
-  ctx.textBaseline = "alphabetic";
-  const impSize = Math.max(12, Math.round(W * 0.012));
-  const impGap = impSize * 1.3;
-  ctx.font = font(500, impSize);
+  // Imprint (agent details): very small, along the bottom, always on the image
+  const impSize = Math.max(12, Math.round(13 * k)), impGap = impSize * 1.35;
+  const impFont = `500 ${impSize}px Arial, Helvetica, sans-serif`;
+  ctx.font = impFont;
   const impLines = wrapCanvasText(ctx, imprintLine(state.config), W - pad * 2);
-  const impY = H - Math.round(W * 0.03) - (impLines.length - 1) * impGap;
-  const bottom = impLines.length ? Math.min(H - pad, impY - impSize * 2.6) : H - pad;
+  const impLast = H - Math.round(30 * k), impFirst = impLast - (impLines.length - 1) * impGap;
+  const logoH = Math.max(16, Math.round(26 * k));
+  const logoY = (impLines.length ? impFirst - impSize : H - Math.round(30 * k)) - Math.round(15 * k) - logoH;
+  const panelH = Math.round(H - logoY + Math.round(32 * k) + lines.length * lineH + Math.round(60 * k));
+  const photoH = H - panelH;
 
-  // Headline: kept modest so the photo leads; shrinks to fit at most 4 lines.
-  const maxH = bottom - (pad + lh + pad);
-  let size = Math.round(W * (format === "landscape" ? 0.046 : 0.058)), lines;
-  for (; size > 22; size -= 2) {
-    ctx.font = font(800, size);
-    lines = wrapCanvasText(ctx, a.headline, W * 0.82 - pad);
-    if (lines.length <= 4 && lines.length * size * 1.15 <= maxH) break;
-  }
-  const lineH = size * 1.15;
-  const top = bottom - lines.length * lineH;
+  // Photo, cropped to fill, keeping the upper part (where faces usually are)
   if (img) {
-    const shadeTop = Math.max(0, top - size * 2);
-    const shade = ctx.createLinearGradient(0, shadeTop, 0, top + size);
-    shade.addColorStop(0, "rgba(0,0,0,0)");
-    shade.addColorStop(1, "rgba(0,0,0,0.35)");
-    ctx.fillStyle = shade; ctx.fillRect(0, shadeTop, W, H - shadeTop);
+    const scale = Math.max(W / img.width, photoH / img.height);
+    const dw = img.width * scale, dh = img.height * scale;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, photoH); ctx.clip();
+    ctx.drawImage(img, (W - dw) / 2, (photoH - dh) * 0.35, dw, dh);
+    ctx.restore();
+  } else {
+    ctx.fillStyle = RED_DARK; ctx.fillRect(0, 0, W, photoH);
   }
-  ctx.fillStyle = img ? RED : "#ffffff";
-  ctx.fillRect(pad, top - size * 0.5, W * 0.07, Math.max(5, size * 0.09));
-  ctx.fillStyle = "#ffffff";
-  lines.forEach((l, i) => ctx.fillText(l, pad, top + (i + 1) * lineH - size * 0.18));
+  ctx.fillStyle = RED; ctx.fillRect(0, photoH, W, panelH);
+  ctx.fillStyle = YELLOW; ctx.fillRect(0, photoH, W, Math.max(6, Math.round(10 * k)));
 
-  ctx.font = font(500, impSize);
-  ctx.fillStyle = "rgba(255,255,255,0.85)";
-  impLines.forEach((l, i) => ctx.fillText(l, pad, impY + i * impGap));
+  ctx.fillStyle = "#ffffff"; ctx.textBaseline = "alphabetic"; ctx.font = headFont(size);
+  const top = photoH + Math.round(60 * k);
+  lines.forEach((l, i) => ctx.fillText(l, pad, top + (i + 1) * lineH - size * 0.1));
+  if (logo) { const logoW = logo.width * (logoH / logo.height); ctx.drawImage(logo, W - pad - logoW, logoY, logoW, logoH); }
+  ctx.font = impFont; ctx.fillStyle = "rgba(255,255,255,0.88)";
+  impLines.forEach((l, i) => ctx.fillText(l, pad, impFirst + i * impGap));
+}
+
+// v3.0: makes the headline image for a story being sent and saves it in the site repository under
+// social/<story id>/, a folder nothing on the website reads. Each send gets its own file, so
+// Facebook and Instagram never pick up an older copy.
+const imageFromB64 = async (b64) => { const img = new Image(); img.src = "data:image/jpeg;base64," + b64; await img.decode(); return img; };
+async function addSocialImage(article, img) {
+  const canvas = document.createElement("canvas");
+  await drawHeadlineImage(canvas, article, img, "portrait");
+  const blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.9));
+  if (!blob) throw new Error("The headline image could not be made, so nothing was sent. Try again.");
+  const stamp = (article.facebookGuid || "").split("-").pop() || Date.now().toString(36);
+  const path = `social/${article.id}/${stamp}.jpg`;
+  await writeB64(conn.site, path, bytesToB64(await blob.arrayBuffer()), `Headline image for ${article.id}`);
+  article.socialImage = path;
 }
 
 async function socialImagePanel(a, holder) {
@@ -1564,12 +1626,7 @@ async function socialImagePanel(a, holder) {
   if (holder.dataset.panel !== "social") return; // another panel was opened while the photo loaded
 
   const link = pageUrlOf(state.config) + "?article=" + encodeURIComponent(a.id);
-  // Summary, then the pointer to the comments, then hashtags; custom Facebook text is used as written.
-  const more = "Full story in the comments 👇";
-  const body = (a.facebookText || "").trim()
-    ? [a.facebookText.trim(), more]
-    : [(a.summary || "").trim(), more, hashtagsFor(a, state.config && state.config.data ? state.config.data.facebookTags : undefined)];
-  const caption = el("textarea", { style: "min-height:110px" }, withImprint(body.filter(Boolean).join("\n\n"), state.config));
+  const caption = el("textarea", { style: "min-height:110px" }, facebookImageTextOf(a, state.config));
   const comment = el("textarea", { style: "min-height:60px" }, `Read the full story: ${link}`);
   const copy = (field) => async () => {
     try { await navigator.clipboard.writeText(field.value); setStatus("Copied.", "ok"); }
@@ -1846,7 +1903,11 @@ function renderSettings() {
     styleNotes: el("textarea", {}, c.styleNotes || ""),
     facebookTags: el("input", { type: "text", value: c.facebookTags == null ? DEFAULT_FACEBOOK_TAGS : c.facebookTags, placeholder: "e.g. #Swansea #SwanseaLabour #BuildingABetterSwansea" }),
     driveInboxFolderId: el("input", { type: "text", value: c.driveInboxFolderId || "" }),
+    socialStyle: el("select", {},
+      el("option", { value: "link" }, "Lead photo, with the article link in the post (as now)"),
+      el("option", { value: "image" }, "Headline image, with the article link in the first comment")),
   };
+  f.socialStyle.value = c.socialStyle === "image" ? "image" : "link";
   async function save() {
     try {
       const fresh = await readJson(conn.engine, "config.json") || { data: {} };
@@ -1858,6 +1919,7 @@ function renderSettings() {
         councilDescription: f.councilDescription.value.trim(),
         styleNotes: f.styleNotes.value.trim(),
         facebookTags: f.facebookTags.value.trim(),
+        socialStyle: f.socialStyle.value === "image" ? "image" : undefined, // left out of the file unless switched on
         driveInboxFolderId: f.driveInboxFolderId.value.trim(),
       };
       await writeJson(conn.engine, "config.json", next, fresh.sha, "Update settings");
@@ -1884,6 +1946,8 @@ function renderSettings() {
       el("label", { text: "How to describe the council" }), f.councilDescription,
       el("label", { text: "Writing style notes" }), f.styleNotes),
     card("Facebook, X and Instagram",
+      el("label", { text: "How stories are posted to Facebook and Instagram" }), f.socialStyle,
+      el("p", { class: "hint", text: "The headline image is the lead photo with the headline and the imprint on it. It is only used on Facebook and Instagram, never on the website. Switch to it only once the Facebook Zap has been changed to post the image and add the link as a comment. Stories already sent are not affected, and X posts stay as they are." }),
       el("label", { text: "Hashtags added to every post" }), f.facebookTags,
       el("p", { class: "hint", text: "These come first, then the story's ward and one topic tag, e.g. \"#Swansea #SwanseaLabour #BuildingABetterSwansea #Killay #Flooding\". A city-wide story has no ward, so it gets two topic tags. Leave empty for none." })),
     card("Daily drafts",
