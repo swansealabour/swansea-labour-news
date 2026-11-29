@@ -1,0 +1,254 @@
+# Posts stories to the Swansea Labour Councillors Facebook Page.
+# A story sent with a headline image is posted as the image and text, with the article link added
+# as the first comment. Stories without a headline image are left for Zapier (see POST_PLAIN_STORIES).
+# It runs whenever the feed changes, and every half hour as a safety net.
+# The access key is the repository secret FACEBOOK_PAGE_TOKEN (see FACEBOOK-SETUP.md).
+# To test the key without posting anything: Actions > Post to Facebook > Run workflow > "check".
+name: Post to Facebook
+
+on:
+  push:
+    branches: [main]
+    paths: [feed.xml]
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check = test the key and list what would be posted, without posting. post = post now."
+        type: choice
+        options: [check, post]
+        default: check
+
+permissions:
+  contents: write
+
+concurrency:
+  group: facebook-post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Post new stories
+        env:
+          FACEBOOK_PAGE_TOKEN: ${{ secrets.FACEBOOK_PAGE_TOKEN }}
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'post' }}
+          # "no": only stories sent with a headline image are posted here, and Zapier posts the rest.
+          # "yes": stories without a headline image are posted here too (text with the link), so
+          # the Zap "RSS to Facebook Page Post" must be switched off first.
+          POST_PLAIN_STORIES: "no"
+        run: |
+          cat > "$RUNNER_TEMP/facebook-post.mjs" <<'FBPOST_SCRIPT'
+          // Posts new stories to the Swansea Labour Councillors Facebook Page. Runs on GitHub (see the
+          // workflow facebook-post.yml in the site repository, which carries a copy of this file).
+          //
+          // It reads feed.xml, the same list Zapier reads. For each story it has not dealt with yet:
+          //   - a story sent with a headline image: posts the image with the text, then adds the article
+          //     link as the first comment;
+          //   - a plain story (sent the old way, no headline image): left alone, because the Zap
+          //     "RSS to Facebook Page Post" posts those. With POST_PLAIN_STORIES set to "yes" it posts
+          //     them too, as text with the link, and that Zap must then be switched off.
+          // What it has done is recorded in social/facebook-posted.json, so nothing is posted twice. The access key comes from the repository secret FACEBOOK_PAGE_TOKEN and is never
+          // printed. It can be the Page's own key, or the key of a business "system user" that has been
+          // given the Page: in that case the Page's key is looked up from it on every run.
+          import { readFile, writeFile, mkdir } from "node:fs/promises";
+          import { dirname } from "node:path";
+
+          const GRAPH = (process.env.GRAPH_URL || "https://graph.facebook.com").replace(/\/+$/, "");
+          const SITE = (process.env.SITE_URL || "https://news.swansealabour.org").replace(/\/+$/, "");
+          const STATE_PATH = process.env.STATE_PATH || "social/facebook-posted.json";
+          const REPO_FEED = process.env.REPO_FEED || "feed.xml";
+          const MODE = process.env.MODE === "check" ? "check" : "post";
+          const TOKEN = (process.env.FACEBOOK_PAGE_TOKEN || "").trim();
+          const POST_PLAIN = /^(yes|true|on)$/i.test(process.env.POST_PLAIN_STORIES || ""); // also post stories that have no headline image
+          const PAGE_WANTED = (process.env.FACEBOOK_PAGE || "Swansea Labour Councillors").trim(); // name or ID, used when the key covers several Pages
+          const WAIT_MS = Number(process.env.WAIT_MS ?? 12 * 60 * 1000); // how long to wait for the website to catch up
+          const POLL_MS = Number(process.env.POLL_MS ?? 20 * 1000);
+          const MAX_AGE_MS = 48 * 60 * 60 * 1000; // never post a story sent more than two days ago
+          const KEEP_MS = 90 * 24 * 60 * 60 * 1000;
+          const NEEDED = ["pages_manage_posts", "pages_read_engagement", "pages_manage_engagement"];
+
+          const TIMEOUT_MS = Number(process.env.TIMEOUT_MS ?? 45 * 1000); // give up on any one request after this long
+          const timeout = () => AbortSignal.timeout(TIMEOUT_MS);
+          const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+          const log = (...a) => console.log(...a);
+          let failed = false;
+          const problem = (msg) => { failed = true; console.log("::error::" + msg); };
+
+          let pageToken = TOKEN; // replaced by the Page's own key when the saved key is a system user's
+          async function graph(method, path, params = {}, token = pageToken) {
+            const url = new URL(`${GRAPH}/${path}`);
+            const init = { method, headers: { Authorization: `Bearer ${token}` }, signal: timeout() };
+            if (method === "GET") for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
+            else init.body = new URLSearchParams(params);
+            let data;
+            try { data = await (await fetch(url, init)).json(); } catch (e) { throw new Error(`Facebook could not be reached (${e.name === "TimeoutError" ? "no answer in time" : e.message}).`); }
+            if (data && data.error) {
+              const e = data.error;
+              throw new Error(`Facebook refused: ${e.message} (code ${e.code}${e.error_subcode ? "/" + e.error_subcode : ""})`);
+            }
+            return data;
+          }
+
+          const unescapeXml = (s) => String(s || "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+          function parseFeed(xml) {
+            return [...String(xml).matchAll(/<item>([\s\S]*?)<\/item>/g)].map(([, item]) => {
+              const tag = (name) => unescapeXml((item.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`)) || [])[1]).trim();
+              const image = unescapeXml((item.match(/<enclosure[^>]*\burl="([^"]*)"/) || [])[1]);
+              return { guid: tag("guid"), title: tag("title"), link: tag("link"), text: tag("description"), sent: Date.parse(tag("pubDate")) || 0, image };
+            }).filter((i) => i.guid && i.link);
+          }
+          const isHeadlineImage = (item) => /\/social\//.test(item.image || "");
+
+          async function liveFeed() {
+            const res = await fetch(`${SITE}/feed.xml?t=${Date.now()}`, { cache: "no-store", signal: timeout() });
+            if (!res.ok) throw new Error(`The website's feed could not be read (${res.status}).`);
+            return parseFeed(await res.text());
+          }
+          const isLive = async (url) => { try { return (await fetch(url, { method: "HEAD", cache: "no-store", signal: timeout() })).ok; } catch { return false; } };
+
+          async function loadState() {
+            try { return JSON.parse(await readFile(STATE_PATH, "utf8")); } catch { return null; }
+          }
+          async function saveState(state) {
+            const cutoff = Date.now() - KEEP_MS;
+            for (const [guid, rec] of Object.entries(state.items)) if (Date.parse(rec.at || 0) < cutoff) delete state.items[guid];
+            await mkdir(dirname(STATE_PATH), { recursive: true });
+            await writeFile(STATE_PATH, JSON.stringify(state, null, 2) + "\n");
+          }
+
+          // Works out which Page to post to. A Page key answers "me" with the Page itself. A system
+          // user's (or a person's) key answers with a list of the Pages it has been given.
+          async function findPage() {
+            const me = await graph("GET", "me", { fields: "id,name" }, TOKEN);
+            let pages = [];
+            try { pages = (await graph("GET", "me/accounts", { fields: "id,name,access_token", limit: "100" }, TOKEN)).data || []; } catch {}
+            if (!pages.length) return { ...me, via: "" };
+            const want = PAGE_WANTED.toLowerCase();
+            const page = pages.find((p) => p.id === PAGE_WANTED || (p.name || "").toLowerCase() === want) || (pages.length === 1 ? pages[0] : null);
+            if (!page) throw new Error(`The key covers ${pages.length} Pages (${pages.map((p) => p.name).join(", ")}) and none is called "${PAGE_WANTED}".`);
+            if (!page.access_token) throw new Error(`The key can see the Page "${page.name}" but has not been given control of it. Give the system user full control of the Page (FACEBOOK-SETUP.md, Part 4).`);
+            pageToken = page.access_token;
+            return { id: page.id, name: page.name, via: me.name };
+          }
+
+          async function checkKey(page) {
+            log(`The key works. It posts as the Page "${page.name}"${page.via ? ` (through "${page.via}")` : ""}.`);
+            try {
+              const { data } = await graph("GET", "debug_token", { input_token: TOKEN }, TOKEN);
+              const scopes = data.scopes || [];
+              const missing = NEEDED.filter((s) => !scopes.includes(s));
+              log(data.expires_at ? `It expires on ${new Date(data.expires_at * 1000).toDateString()}. Make a long-lasting key instead (FACEBOOK-SETUP.md, Part 4, steps 6 to 9).` : "It does not expire.");
+              if (data.expires_at) failed = true;
+              if (data.type === "USER") problem("This is a personal key, which stops working after about 60 days. Use the system user's key, or the Page's own key.");
+              if (missing.length) problem(`The key is missing these permissions: ${missing.join(", ")}. Add them and make the key again.`);
+              else log("It has the permissions to post and to comment.");
+            } catch (e) {
+              log(`(Facebook would not give the key's details, so its permissions and expiry were not checked: ${e.message})`);
+            }
+          }
+
+          async function postStory(page, item, state) {
+            // The story is only put on record once Facebook has accepted the post, so a refused post is tried again next run.
+            const rec = state.items[item.guid] || { at: new Date().toISOString(), title: item.title };
+            if (!isHeadlineImage(item)) {
+              const r = await graph("POST", `${page.id}/feed`, { message: item.text, link: item.link });
+              state.items[item.guid] = Object.assign(rec, { style: "link", post_id: r.id });
+              await saveState(state);
+              log(`Posted (link in the post): ${item.title}`);
+              return;
+            }
+            if (!rec.post_id) {
+              const r = await graph("POST", `${page.id}/photos`, { url: item.image, caption: item.text });
+              state.items[item.guid] = Object.assign(rec, { style: "image", post_id: r.post_id || `${page.id}_${r.id}`, photo_id: r.id });
+              await saveState(state);
+              log(`Posted the headline image: ${item.title}`);
+              // Make sure the words went up with the picture; put them on if they did not.
+              try {
+                const made = await graph("GET", rec.post_id, { fields: "message" });
+                if (!String(made.message || "").trim()) { await graph("POST", rec.post_id, { message: item.text }); log("  (added the post text separately)"); }
+              } catch (e) { log(`  (could not confirm the post text: ${e.message})`); }
+            }
+            if (!rec.comment_id) {
+              rec.comment_tries = (rec.comment_tries || 0) + 1;
+              try {
+                const c = await graph("POST", `${rec.post_id}/comments`, { message: `Read the full story: ${item.link}` });
+                rec.comment_id = c.id;
+                delete rec.comment_tries;
+                log("  Added the link as the first comment.");
+              } finally { await saveState(state); }
+            }
+          }
+
+          async function main() {
+            if (!TOKEN) {
+              if (MODE === "check") { problem("No key is saved yet. Add the repository secret FACEBOOK_PAGE_TOKEN (FACEBOOK-SETUP.md, Part 5)."); return; }
+              log("No Facebook key is saved yet (repository secret FACEBOOK_PAGE_TOKEN), so there is nothing to do.");
+              return;
+            }
+            const page = await findPage();
+            if (MODE === "check") await checkKey(page);
+
+            const saved = await loadState();
+            const firstRun = !saved;
+            const state = saved || { note: "Stories this workflow has posted to the Facebook Page, or left alone. Written by the facebook-post workflow; do not edit.", page: page.name, items: {} };
+            // Stories in the repository's feed that the website is not showing yet: wait for it to catch up.
+            let wanted = [];
+            try { wanted = parseFeed(await readFile(REPO_FEED, "utf8")).filter((i) => !state.items[i.guid]).map((i) => i.guid); } catch {}
+            let live = await liveFeed();
+            for (let waited = 0; MODE === "post" && waited < WAIT_MS && wanted.some((g) => !live.some((i) => i.guid === g)); waited += POLL_MS) {
+              if (!waited) log("Waiting for the website to publish the newest story…");
+              await sleep(POLL_MS);
+              live = await liveFeed();
+            }
+
+            const todo = live.filter((i) => { const r = state.items[i.guid]; return !r || (r.style === "image" && r.post_id && !r.comment_id && (r.comment_tries || 0) < 6); })
+              .sort((a, b) => a.sent - b.sent);
+            let plainLeft = 0, posted = 0;
+            for (const item of todo) {
+              const started = !!state.items[item.guid];
+              const leave = (why, say) => { state.items[item.guid] = { at: new Date().toISOString(), title: item.title, left: why }; if (say) log(`${say}: ${item.title}`); };
+              // Plain stories (no headline image) are Zapier's job unless this workflow has been told to
+              // post them too. Even then, the ones already in the feed on the first run are left alone,
+              // because Zapier has posted them.
+              if (!isHeadlineImage(item) && (!POST_PLAIN || firstRun)) { leave("plain story, not posted here"); plainLeft++; continue; }
+              if (!started && Date.now() - item.sent > MAX_AGE_MS) { leave("sent more than two days ago", "Left out (sent more than two days ago)"); continue; }
+              const style = isHeadlineImage(item) ? "headline image, link in the first comment" : "link in the post";
+              if (MODE === "check") { log(`Would post (${style}): ${item.title}`); posted++; continue; }
+              if (!started && isHeadlineImage(item) && !(await isLive(item.image) && await isLive(item.link))) {
+                log(`Not on the website yet, so left for the next run: ${item.title}`);
+                continue;
+              }
+              try { await postStory(page, item, state); posted++; }
+              catch (e) { problem(`${item.title}: ${e.message}`); }
+            }
+            if (plainLeft) log(`${plainLeft} ${plainLeft === 1 ? "story" : "stories"} without a headline image left alone${POST_PLAIN ? " (already in the feed before this first run)" : " (Zapier posts those)"}.`);
+            if (!posted && !failed) log(MODE === "check" ? "Nothing would be posted right now." : "Nothing new to post.");
+            if (MODE === "post") await saveState(state);
+          }
+
+          try { await main(); } catch (e) { problem(e.message); }
+          if (failed) process.exitCode = 1;
+          FBPOST_SCRIPT
+          node "$RUNNER_TEMP/facebook-post.mjs"
+      - name: Save the record of what was posted
+        if: always()
+        run: |
+          if [ ! -f social/facebook-posted.json ]; then exit 0; fi
+          git add social/facebook-posted.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "facebook-post"
+          git config user.email "facebook-post@users.noreply.github.com"
+          git commit -m "Record Facebook posts"
+          for attempt in 1 2 3 4; do
+            if git pull --rebase && git push; then exit 0; fi
+            sleep 5
+          done
+          exit 1
