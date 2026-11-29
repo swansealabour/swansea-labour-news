@@ -223,7 +223,7 @@
       <a id="site-link" href="https://www.swansealabour.org/news" target="_blank" rel="noopener">View the website ↗</a>
       <span id="conn" class="conn">Not connected</span>
       <span id="site-state" class="conn" role="status"></span>
-      <span class="version">v3.0</span>
+      <span class="version">v3.1</span>
     </div>
   </div>
 </header>
@@ -531,7 +531,9 @@ function facebookImageTextOf(a, config) {
   const parts = own
     ? [own, own.includes("comments") ? "" : SOCIAL_MORE]
     : [(a.summary || "").trim(), SOCIAL_MORE, hashtagsFor(a, config && config.data ? config.data.facebookTags : undefined)];
-  return withImprint(parts.filter(Boolean).join("\n\n"), config);
+  // v3.1 (Andrew, 29 November 2026): the imprint is printed on the headline image, so it is not
+  // repeated in the post text. Plain posts, which have no headline image, still end with it.
+  return parts.filter(Boolean).join("\n\n");
 }
 // What the Facebook feed carries for a story: the new wording if it was sent with a headline image.
 function facebookFeedTextOf(a, config) {
@@ -560,7 +562,7 @@ function instagramTextOf(a, config) {
   const head = (a.headline || "").trim();
   const paras = (a.body || []).map((p) => String(p || "").trim()).filter(Boolean);
   if (!paras.length && (a.summary || "").trim()) paras.push(a.summary.trim());
-  const imprint = imprintLine(config);
+  const imprint = a.socialImage ? "" : imprintLine(config);
   const build = (n) => [head, ...paras.slice(0, n), INSTAGRAM_MORE, tags, imprint].filter(Boolean).join("\n\n");
   let n = paras.length;
   while (n > 1 && build(n).length > INSTAGRAM_LIMIT) n--;
@@ -1369,7 +1371,7 @@ function facebookTextEditor(a) {
   const hint = el("p", { class: "hint", text: (a.facebookText
     ? "Custom text. Reset to go back to the automatic summary and hashtags."
     : "Automatic: the summary plus hashtags. Edit it to change what Zapier posts next time this story is sent.")
-    + " Your imprint from Settings is added to the end automatically." });
+    + (imageStyleOn(state.config) ? " With the headline image, the imprint is printed on the image, so it is not added to the text." : " Your imprint from Settings is added to the end automatically.") });
   async function save(text) {
     try {
       setStatus("Saving…");
@@ -1605,6 +1607,7 @@ async function drawHeadlineImage(canvas, a, img, format) {
 // Facebook and Instagram never pick up an older copy.
 const imageFromB64 = async (b64) => { const img = new Image(); img.src = "data:image/jpeg;base64," + b64; await img.decode(); return img; };
 async function addSocialImage(article, img) {
+  if (!imprintLine(state.config)) throw new Error("Add a real digital imprint in Settings first: it is printed on the headline image. Nothing was sent.");
   const canvas = document.createElement("canvas");
   await drawHeadlineImage(canvas, article, img, "portrait");
   const blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.9));
@@ -1642,10 +1645,10 @@ async function socialImagePanel(a, holder) {
   const hasImprint = !!imprintLine(state.config);
   holder.append(el("div", { class: "card" },
     el("h3", { text: "Social image" }),
-    !hasImprint ? el("p", { class: "banner", text: "Add a real digital imprint in Settings first. It is printed small on the image and added to the post text, and the image can't be downloaded without it." }) : null,
+    !hasImprint ? el("p", { class: "banner", text: "Add a real digital imprint in Settings first. It is printed on the image, and the image can't be downloaded without it." }) : null,
     el("label", { text: "Image size" }), format,
     canvas,
-    el("p", { class: "hint", text: "The imprint is printed in small text along the bottom of the image, and added to the end of the post text." }),
+    el("p", { class: "hint", text: "The imprint is printed in small text along the bottom of the image. It is not repeated in the post text." }),
     el("div", { class: "row-btns" }, el("button", { class: "primary", onclick: download, disabled: !hasImprint }, "Download image")),
     el("label", { text: "Post text" }), caption,
     el("div", { class: "row-btns" }, el("button", { class: "secondary", onclick: copy(caption) }, "Copy post text")),
