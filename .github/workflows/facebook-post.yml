@@ -145,6 +145,9 @@ jobs:
               const { data } = await graph("GET", "debug_token", { input_token: TOKEN }, TOKEN);
               const scopes = data.scopes || [];
               const missing = NEEDED.filter((s) => !scopes.includes(s));
+              // Adding the comment also needs this one (Facebook's Pages API guide, "Comments and @mentions").
+              // Found the hard way on 29 November 2026: without it the post goes up and the comment is refused (#200).
+              if (!scopes.includes("pages_read_user_engagement") && !scopes.includes("pages_read_user_content")) missing.push("pages_read_user_engagement");
               log(data.expires_at ? `It expires on ${new Date(data.expires_at * 1000).toDateString()}. Make a long-lasting key instead (FACEBOOK-SETUP.md, Part 4, steps 6 to 9).` : "It does not expire.");
               if (data.expires_at) failed = true;
               if (data.type === "USER") problem("This is a personal key, which stops working after about 60 days. Use the system user's key, or the Page's own key.");
@@ -179,10 +182,13 @@ jobs:
             if (!rec.comment_id) {
               rec.comment_tries = (rec.comment_tries || 0) + 1;
               try {
-                const c = await graph("POST", `${rec.post_id}/comments`, { message: `Read the full story: ${item.link}` });
+                // If the link is already in the comments (added by hand, say), do not add it again.
+                let already = null;
+                try { already = ((await graph("GET", `${rec.post_id}/comments`, { fields: "id,message", limit: "50" })).data || []).find((c) => String(c.message || "").includes(item.link)); } catch {}
+                const c = already || await graph("POST", `${rec.post_id}/comments`, { message: `Read the full story: ${item.link}` });
                 rec.comment_id = c.id;
                 delete rec.comment_tries;
-                log("  Added the link as the first comment.");
+                log(already ? "  The link is already in the comments." : "  Added the link as the first comment.");
               } finally { await saveState(state); }
             }
           }
