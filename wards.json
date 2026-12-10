@@ -2916,10 +2916,12 @@
           "email": "cllr.lesley.walton@swansea.gov.uk",
           "photo": "images/councillors/lesley-walton.jpg",
           "bio": [
-            "Lesley got elected in 2012 and has been a school governor ever since, at Seaview Primary and currently at Dylan Thomas Community School. Knowing the issues which face the ward she is keen to promote the local Swansea Bay Credit Union, where members can borrow at a reasonable interest, & save money.",
-            "She has also been particularly involved in the setting up of the Friends of Mayhill Washing Lake & Community Food Garden, to address flytipping issues and provide communal food.",
-            "As Diversity Champion she speaks up at committee meetings, on social media, and uses her house front window to promote events. She is looking forward to helping Swansea become a Human Rights City.",
-            "She has been a Labour Party & union member, currently Unite, for over 35 years. Lesley is married with two cats, and runs her own design & print business."
+            "Lesley was elected in 2012 and has been a school governor ever since, currently at both Dylan Thomas Community School and Gors Community Primary School.",
+            "She sits on a number of statutory committees including two specialising in Service Transformation, one looking at Climate Change, and the other Social Care & Tackling Poverty. Knowing the issues which face many families in the ward she is keen to promote credit unions, where residents who become members can get cheap loans and save money. She also sits on the Trustees Board and its sub committees which can award financial support to various individuals & bodies, and is a long standing member of the Licensing Committees.",
+            "As well as these, Lesley attends the Strategic Equalities & Future Generations Board in her role as Diversity Champion plus the sub committee which decides on the Guildhall illuminations which recognise specific organisations and/or events throughout the year such as Remembrance Day.",
+            "She holds regular monthly surgeries where residents can call in one of the centres in the ward to raise issues with her, and street surgeries, knocking on doors and offering help with residents' issues.",
+            "She has been a Labour Party & union member for over 40 years.",
+            "Lesley is married with two cats and runs her own design & print business."
           ]
         }
       ],
@@ -2930,12 +2932,29 @@
         }
       ],
       "about": {
-        "text": "Townhill and Mayhill, known together as 'the Hill', look out over the city centre, the docks and Swansea Bay. The area was largely built as council housing between the wars, and it is home to many young families.",
+        "heading": "About Townhill ward",
+        "paras": [
+          {
+            "text": "Townhill ward is located above the city centre, with Townhill and Mayhill, often known collectively as ‘the Hill’, looking out over the city centre, the docks and Swansea Bay. The other side of the hill tends to identify with Gors or Cockett, and has views of the valleys & hills in the distance. But in every area there is a strong close-knit community spirit."
+          },
+          {
+            "text": "The area was largely built as council housing between the wars, and it is home to many young families. Despite the impact of right-to-buy, over half the properties remain local authority housing, and the council is proud to have renovated all its stock to the Welsh Quality Housing Standard."
+          },
+          {
+            "text": "It has three community primary schools to serve the area, Townhill & Seaview in the ward itself, and Gors just outside the west of the ward in neighbouring Cockett."
+          },
+          {
+            "text": "It has three community centres, Gors, Mayhill, and Townhill, with the Phoenix Centre serving as an important community hub, and now boasts a state of the art health centre, Mountain View."
+          },
+          {
+            "text": "Like many wards across Swansea it has a number of play areas, namely Mayhill Park and Long Ridge, two recent upgrades at the Phoenix Centre and off Gors Avenue, plus a much improved skatepark at the Phoenix Centre."
+          }
+        ],
         "facts": [
           "Population 9,300",
-          "About 1 km north-west of the city centre",
-          "Includes Townhill and Mayhill"
+          "Just over half a mile north-west of the city centre"
         ],
+        "sourceLead": "Figures from ",
         "source": "Swansea Council ward profile, March 2026",
         "sourceUrl": "https://www.swansea.gov.uk/wardprofiles"
       }
