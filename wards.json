@@ -16,7 +16,7 @@
       ],
       "budget": {
         "period": "2022–27",
-        "asOf": "22 November 2026",
+        "asOf": "10 December 2026",
         "used": 141203,
         "payments": 55,
         "grants": 2,
@@ -198,14 +198,14 @@
       ],
       "budget": {
         "period": "2022–27",
-        "asOf": "22 November 2026",
-        "used": 230093,
-        "payments": 60,
-        "grants": 32,
+        "asOf": "10 December 2026",
+        "used": 230493,
+        "payments": 61,
+        "grants": 33,
         "themes": [
           { "name": "Cleaning and tidier streets", "amount": 127914 },
           { "name": "Parks, play and green spaces", "amount": 45625 },
-          { "name": "Grants to local groups, clubs and events", "amount": 24510 },
+          { "name": "Grants to local groups, clubs and events", "amount": 24910 },
           { "name": "Defibrillators, bleed kits and knife-crime work", "amount": 4330 },
           { "name": "Community events, schools and charities", "amount": 1025 },
           { "name": "Roads, parking and safety", "amount": 690 },
@@ -230,7 +230,8 @@
           "St Helen's Primary School",
           "Terrace Road Primary School",
           "St Joseph's Under 13s",
-          "Christ Church Swansea"
+          "Christ Church Swansea",
+          "City Church Swansea Baby Bank"
         ]
       },
       "pledgeHeading": "Our Pledges",
@@ -240,35 +241,73 @@
           "detail": "Work hard in partnership with residents to keep our streets clean.",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "A cleaning operative for Castle ward paid for from our community budget every year since 2022."
+          ]
         },
         {
           "title": "Keeping Our Streets Clear",
           "detail": "Ensure prompt action on overgrowth and other street scene problems.",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "New fencing and new road markings on Waun Wen Terrace.",
+            "A handrail at the Mount Pleasant food garden.",
+            "A rain garden, better paving and dropped kerbs outside St Helen's Primary School, with more rain gardens being created at Phillips Parade and Rodney Street.",
+            "Almost £600,000 spent on Castle's roads and pavements since 2022, and 713 potholes repaired.",
+            "Roads resurfaced including Carmarthen Road in Dyfatty and Ysgubor Fach Street in Waun Wen."
+          ]
         },
         {
           "title": "Investing in Parks and Green Spaces",
           "detail": "Support green spaces, including more play equipment and wild flowers.",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Brynmelyn Park in Waun Wen upgraded, with play spaces for teenagers and for younger children.",
+            "A further £100,000 refurbishment of Brynmelyn Park under way, with a pickleball court, teqball table and zip wire, paid for by the council's Community Investment Fund and our community budget.",
+            "Backed new equipment and seating at Bryn-y-Don Park and the Vetch with £25,500 from our community budget, alongside the Community Investment Fund.",
+            "A new carousel at Bryn-y-Don playground.",
+            "Playground line markings and an orchard table at the Vetch.",
+            "Wildflowers sown and daffodils and spring bulbs planted across the ward every year.",
+            "Flower troughs on Waun Wen Road and barrier troughs at the Waun Wen shops.",
+            "A bench with a plaque at the top of Constitution Hill.",
+            "Support for the Friends of Brynmelyn Park, Seaview Green Space and the green at Dyfatty Bowls Club.",
+            "Mowbray Yard opened as a new city centre green space with trees, planting and seating, and work is under way to make Castle Square greener.",
+            "Almost £200,000 invested in the ward's play areas since 2022."
+          ]
         },
         {
           "title": "Supporting residents and local groups",
           "detail": "We will support and promote arts, culture, and heritage for all.",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Grants from our community budget to local groups including Waun Wen & Brynmelyn Baby & Toddler Group, Matt's Café, Brewtime Men's Club, the Get Together Group, C3 Centre for Creativity & Culture, Dyfatty Community Centre and Swan TV.",
+            "Santa's grotto and selection boxes in Waun Wen every Christmas, and Christmas celebrations at Dyfatty Junction.",
+            "Summer trips and activities for the Waun Wen baby and toddler group.",
+            "Lunches for children with the Friends of Brynmelyn Park.",
+            "Help for St Helen's Primary and Terrace Road Primary with school projects and outdoor play, and football kit for St Joseph's under-13s.",
+            "New murals paid for from our community budget.",
+            "Donations towards Christ Church Swansea's toilet project and to the Baby Bank at City Church.",
+            "Dyfatty Junction opened as a community space in long-empty shops on High Street.",
+            "The Palace Theatre and the Albert Hall restored and brought back into use."
+          ]
         },
         {
           "title": "A Safer Ward",
           "detail": "Work with all agencies to improve community safety, and seek to ensure that police practice reflects and respects community needs.",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Defibrillators and bleed kits for Dyfatty Community Centre, with Heartbeat Trust UK.",
+            "Help towards a defibrillator for the Waun Wen & Brynmelyn Baby & Toddler Group, and replacement defibrillator parts for St Joseph's Cathedral Primary School."
+          ]
         }
       ],
       "councillors": [
@@ -336,10 +375,10 @@
       ],
       "budget": {
         "period": "2022–27",
-        "asOf": "22 November 2026",
-        "used": 182802,
-        "payments": 61,
-        "grants": 21,
+        "asOf": "10 December 2026",
+        "used": 182952,
+        "payments": 62,
+        "grants": 22,
         "themes": [
           {
             "name": "Roads, parking and safety",
@@ -351,7 +390,7 @@
           },
           {
             "name": "Grants to local groups, clubs and events",
-            "amount": 34698
+            "amount": 34848
           },
           {
             "name": "Floral displays",
@@ -403,35 +442,76 @@
           "detail": "Improved services for our most vulnerable children and adults",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "New facilities at Cadle Primary School for pupils with additional learning needs, a £285,000 scheme.",
+            "Improvements at Maes Derw pupil referral unit for pupils with additional learning needs.",
+            "Christmas hampers for local families through The Sharing Table, and donations to Kids Cancer Charity Swansea and Fforestfach Senior Citizens."
+          ]
         },
         {
           "title": "Tackle climate change",
           "detail": "A cleaner and greener environment",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Daffodils planted and wildflowers sown across the ward every year.",
+            "Floral displays every summer, with barrier troughs and a planter on Carmarthen Road and at Caereithin.",
+            "A safari tent and flooring for Swansea Community Farm, and help with looking after its animals.",
+            "New bus shelters outside Ty Dewi Sant in Fforestfach and on Ystrad Road, and the Cockett Road shelter repainted.",
+            "Hedges cut back between Waunarlwydd Road and Stepney Road."
+          ]
         },
         {
           "title": "Safer communities",
           "detail": "Reducing anti-social and criminal behaviour",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "The crossing on Pentregethin Road renewed, paid for jointly with Penderry's councillors.",
+            "Pencil bollards and new planting outside Cadle School.",
+            "Pedestrian guard rails on Cave Street.",
+            "No-waiting restrictions and double yellow lines at Brynffordd.",
+            "A dropped kerb on Gendros Crescent.",
+            "New signs and a narrowed entrance to keep motorbikes out of the new playground.",
+            "A defibrillator cabinet for Jack A King Amateur Boxing Club.",
+            "Help towards Splash trips for local children, run with schools and the police."
+          ]
         },
         {
           "title": "Protect community facilities",
           "detail": "Improved parks, playgrounds, schools and community centres",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Gendros and Denver Road play areas upgraded, new safety surfacing and equipment at Kingshead Road, and a new surface and gates at Ravenhill Park playground: more than £240,000 invested in play since 2022.",
+            "Ravenhill Park Community Café completed, with £18,300 from our community budget.",
+            "A £128,500 refurbishment of Ravenhill Park approved, with £38,564 from our community budget and the rest from the council's Community Investment Fund.",
+            "A new basket swing and new fencing at Ravenhill Park.",
+            "Wet pour safety surfacing and new signs at Weig Fawr Park.",
+            "£11,000 towards tarmacking the front of Dylan Thomas Community School.",
+            "Gendros Primary School rewired with a new fire alarm, rewiring under way at Gors Primary, and roofing work at Dylan Thomas Community School.",
+            "Boundary fencing repaired for Fforestfach Scouts, and new tables for Gendros Community Centre.",
+            "Around £988,000 improving local schools and £1.1m on school buildings since 2022."
+          ]
         },
         {
           "title": "Working for you",
           "detail": "As a team of councillors, we will be accessible to all residents and listen to the communities we represent to ensure your voice is heard",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Around £679,000 spent on Cockett's roads and pavements, and 913 potholes repaired.",
+            "Roads resurfaced including Carmarthen Road, Gendros Crescent, Middle Road and Gors Avenue by Gors Community School.",
+            "Grants from our community budget to local groups including Fforestfach FC Juniors, Whizzknits, Crazy Crocheters, Cockett Amateur Operatic Society and Gendros Community Centre.",
+            "Support for the Friends of Ravenhill Park's Christmas parade and the Heol Iscoed Christmas parade.",
+            "A memorial bench, and Remembrance wreaths laid on behalf of the community.",
+            "Jubilee street parties supported across the ward."
+          ]
         }
       ],
       "councillors": [
@@ -498,7 +578,7 @@
       ],
       "budget": {
         "period": "2022–27",
-        "asOf": "22 November 2026",
+        "asOf": "10 December 2026",
         "used": 62591,
         "payments": 63,
         "grants": 11,
@@ -763,7 +843,8 @@
             "Helped fund summer Splash trips for young people with local schools and the police.",
             "Supported Halloween and pumpkin events at Parc Melin Mynach with the police, the fire service, Evolve and the Friends group.",
             "Regular Cuppa with a Copper sessions and walkabouts with our local PCSOs, and helped launch the Safe Places scheme with Gorseinon businesses.",
-            "Paid for new parking restrictions to keep junctions clear and roads safe, including Park Road, Argyll Avenue and Cecil Road, with Millers Drive to follow."
+            "Paid for new parking restrictions to keep junctions clear and roads safe, including Park Road, Argyll Avenue and Cecil Road, with Millers Drive to follow.",
+            "Paid for a deployable CCTV camera from our community budget, which can be moved to where it is needed."
           ]
         },
         {
@@ -784,7 +865,8 @@
             "Grants from our community budget to dozens of local groups, including The Sharing Table's Christmas hampers, Recycled Teenagers, the Royal British Legion, St Catherine's community café, ALN Connect, Evolve, Grovesend's summer fayres and 1st Gorseinon Brownies.",
             "Paid for Remembrance posters in bus shelters each year, and laid wreaths on behalf of our community.",
             "A new welcome seat and a picnic set with wheelchair access, paid for from our community budget.",
-            "Supported Gorseinon's Christmas event with the Town Council, donated to Swansea Food Bank, and helped pay for the Young at Heart Christmas party and a Christmas party at Loughor Workingmen's Club with Llwchwr's councillors."
+            "Supported Gorseinon's Christmas event with the Town Council, donated to Swansea Food Bank, and helped pay for the Young at Heart Christmas party and a Christmas party at Loughor Workingmen's Club with Llwchwr's councillors.",
+            "Helped pay for Christmas events at Penyrheol Free Church and at the West Early Help Hub, the second shared with Llwchwr's councillors, and gave funding to the Friends of Grovesend Park."
           ]
         },
         {
@@ -947,14 +1029,14 @@
       ],
       "budget": {
         "period": "2022–27",
-        "asOf": "22 November 2026",
-        "used": 189070,
-        "payments": 132,
-        "grants": 81,
+        "asOf": "10 December 2026",
+        "used": 199927,
+        "payments": 137,
+        "grants": 85,
         "themes": [
           {
             "name": "Grants to local groups, clubs and events",
-            "amount": 41989
+            "amount": 43464
           },
           {
             "name": "Parks, play and green spaces",
@@ -967,6 +1049,10 @@
           {
             "name": "Community events, schools and charities",
             "amount": 13459
+          },
+          {
+            "name": "CCTV and community safety",
+            "amount": 9382
           },
           {
             "name": "Murals and community artwork",
@@ -1021,7 +1107,10 @@
           "1st Gorseinon Brownies",
           "Cwrt Hywel Residents Group",
           "Young at Heart",
-          "Swansea Food Bank"
+          "Swansea Food Bank",
+          "West Early Help Hub",
+          "Friends of Grovesend Park",
+          "Loughor & District WMC"
         ],
         "note": "Some projects were shared with neighbouring wards."
       }
@@ -1040,14 +1129,14 @@
       ],
       "budget": {
         "period": "2022–27",
-        "asOf": "22 November 2026",
-        "used": 65184,
-        "payments": 47,
+        "asOf": "10 December 2026",
+        "used": 66580,
+        "payments": 48,
         "grants": 12,
         "themes": [
           {
             "name": "Parks, play and green spaces",
-            "amount": 33813
+            "amount": 35210
           },
           {
             "name": "Roads, parking and safety",
@@ -1088,35 +1177,72 @@
           "detail": "Innovative traffic and clean air solutions, championing pedestrian road crossing opportunities",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "A new walking and cycling link from Fairwood Terrace to Gowerton station.",
+            "Double yellow lines at the Shaw Street junction, and at Fairwood Terrace and George Manning Way.",
+            "Pedestrian barriers at Gowerton Primary School.",
+            "Funding approved for a new car park by Gowerton Athletic Club, with a safer way in and out.",
+            "Roads resurfaced including Cecil Road, Gorwydd Road, Mill Street, Sterry Road, Brynymor Road, the Elba junction and Cae Mansel Road.",
+            "Around £843,000 spent on Gowerton's roads and pavements, and 552 potholes repaired."
+          ]
         },
         {
           "title": "Invest & Support In Gowerton’s Teenagers",
           "detail": "Assisting sports clubs, with safe Youth meeting areas and smart benches (with charging ports)",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "A large skate park at Elba on the way: a £375,000 project now out to tender, backed with £18,984 from my community budget.",
+            "Adult exercise equipment at Park Road and Elba.",
+            "Extra play equipment and new safety surfacing at Park Road, through the council's Community Investment Fund and my community budget.",
+            "Junior football goalposts at Park Road.",
+            "Gabion seating and a picnic table at Elba playing fields.",
+            "The Elba hockey pitch refurbished with a £230,000 grant from Sport Wales and Freedom Leisure.",
+            "Trophies for Gowerton RFC's under-12s and Gowerton Cricket Club's juniors.",
+            "New learning spaces planned at Gowerton School, and around £2.7m spent improving local schools since 2022."
+          ]
         },
         {
           "title": "Security & Safety",
           "detail": "Introduction of “Gowerton Guardians” reporting on safety concerns, criminal activity, anti-social behaviour",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Graffiti cleaned off walls in the village.",
+            "Help towards Splash trips for local children, run with schools and the police."
+          ]
         },
         {
           "title": "Organising Open Space",
           "detail": "Endorsing the outdoors, surrounding woodland, cycle track safety, smart dog bins, and additional benches across Gowerton",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "New benches on the cycle path, in Gowerton Park, and between Talbot Street, Mount Pleasant and the railway station.",
+            "Picnic tables in Gowerton Park and at the Gorwydd Road car park, with level access across the green to the bench there.",
+            "Two planters on Gorwydd Road.",
+            "Fruit trees planted, daffodils planted and wildflowers sown.",
+            "The benches in Gowerton Park repainted.",
+            "A railway heritage sculpture beside the walking and cycling route."
+          ]
         },
         {
           "title": "Community & Charity Event Funding",
           "detail": "Proactively supporting all faiths, churches & community organisations. Community events such as a Christmas Quiz, Family Easter Egg Treasure Hunt. Feasibility study into a “Varsity Style Day’ between Gowerton & Waunarlwydd",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Gowerton's Summer of Fun events supported every year.",
+            "The Gowerton dog show, with its trophies and banners.",
+            "Donations to The Sharing Table's Christmas hampers every year.",
+            "Support for the Rechabite Community Hall's running costs, Gowerton Glitterati's events and the Gowerton and La Gacilly Twinning Association.",
+            "A Jubilee celebration with Gowerton Athletic Club."
+          ]
         }
       ],
       "councillors": [
@@ -1168,7 +1294,7 @@
       ],
       "budget": {
         "period": "2022–27",
-        "asOf": "22 November 2026",
+        "asOf": "10 December 2026",
         "used": 148475,
         "payments": 69,
         "grants": 19,
@@ -1367,18 +1493,18 @@
       ],
       "budget": {
         "period": "2022–27",
-        "asOf": "22 November 2026",
-        "used": 250995,
-        "payments": 134,
-        "grants": 42,
+        "asOf": "10 December 2026",
+        "used": 261595,
+        "payments": 138,
+        "grants": 43,
         "themes": [
           {
             "name": "Christmas lights and events",
-            "amount": 88453
+            "amount": 98553
           },
           {
             "name": "Grants to local groups, clubs and events",
-            "amount": 54267
+            "amount": 54767
           },
           {
             "name": "Community events, schools and charities",
@@ -1428,7 +1554,8 @@
           "Tiny Swans",
           "Sight Life",
           "Llansamlet Community Centre",
-          "Glais Primary School"
+          "Glais Primary School",
+          "Stadwen Youth Club"
         ]
       },
       "pledgeHeading": "Our Pledges",
@@ -1438,35 +1565,75 @@
           "detail": "To invest in our park's and outdoor facilities within the ward",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "A new inclusive play area off Heol Talycopa, with a multi-level play structure, a wheelchair-accessible ramp and an in-ground trampoline.",
+            "Tregoff Village play area upgraded, and a new carousel at Herbert Thomas Way in Birchgrove.",
+            "New fitness equipment at Trallwn playing fields and Fendrod Lake.",
+            "A skate park and a pump track through the trees approved for Heol Las Park: a £200,000 project, with £30,000 from our community budget.",
+            "New football goals and a new basket swing at Heol Las Park.",
+            "The top pitches at Trallwn playing field restored.",
+            "Help towards floodlights at Glais Rugby & Football Club and a new roof for Glais RFC's playing field shed.",
+            "More than £200,000 invested in Llansamlet's play areas since 2022."
+          ]
         },
         {
           "title": "Tackle Food Poverty",
           "detail": "Carry on with our work to tackle food poverty and support the most vulnerable in our community",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Regular donations to Birchgrove Food Bank.",
+            "Christmas hampers and turkey crowns for residents every year, with Christmas lunches and dinners at Trallwn and Birchgrove community centres.",
+            "Food vouchers through Birchgrove Community Centre, and Christmas vouchers through Llansamlet Men's Shed.",
+            "Free children's meals through the summer at Llansamlet Men's Shed.",
+            "Healthy eating sessions in local schools, and cookery lessons at Birchgrove Primary School and Birchgrove Community Centre.",
+            "A warm hub at Trallwn Community Centre, and heated throws through Glais Community Centre.",
+            "Bus trips for older residents to Tenby and Weston-super-Mare, and a Christmas lunch for pensioners."
+          ]
         },
         {
           "title": "A Green and Clean Llansamlet",
           "detail": "To continue enhancing our environment and to tackle fly tipping, dog fouling and littering",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Floral displays across the ward every year.",
+            "Daffodils planted and wildflowers sown across the ward every year.",
+            "Overhanging branches cut back at Clos Nant Bran in Birchgrove."
+          ]
         },
         {
           "title": "Active travel",
           "detail": "Explore and aim to deliver more active travel routes throughout the ward",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "New pavements on Ynysallan Road, giving Parc Bryn Heulog safe walking access.",
+            "A contribution towards guard rails and anti-skid surfacing on Ffordd y Mynydd and Heol Tylluan.",
+            "Double yellow lines extended on Peniel Green Road.",
+            "Around £2.3m spent on Llansamlet's roads and pavements, and 1,796 potholes repaired.",
+            "Roads resurfaced including Birchgrove Road, Bethel Road, Valley Way, Fendrod Way, Nantyffin Road, Trallwn Road, Church Road, Walters Road and Pant-y-Blawd Road."
+          ]
         },
         {
           "title": "Taking on anti-social behaviour",
           "detail": "To work with local groups and organisations to tackle anti social behaviour within the Llansamlet ward",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Anti-knife-crime life coaching sessions for young people.",
+            "Climbing sessions at Birchgrove Comprehensive School.",
+            "Splash trips for local children, run with schools and the police.",
+            "Things for young people and families to do all year round: summer fun days in parks across the ward, Halloween discos, the Christmas parade and summer bus trips to Barry Island and Porthcawl.",
+            "Stadwen Youth Club's Christmas parties supported.",
+            "Grants to local groups including Llansamlet Men's Shed, Tiny Swans, Inclusability, Birchgrove Dragonflies girls' football, AFC Glais and Llansamlet Bowls Club.",
+            "A defibrillator and bleed kit with Heartbeat Trust UK, and a defibrillator cabinet at Trallwn Community Centre."
+          ]
         }
       ],
       "councillors": [
@@ -1540,13 +1707,13 @@
       ],
       "budget": {
         "period": "2022–27",
-        "asOf": "22 November 2026",
-        "used": 157746,
-        "payments": 77,
-        "grants": 46,
+        "asOf": "10 December 2026",
+        "used": 157996,
+        "payments": 78,
+        "grants": 47,
         "themes": [
           { "name": "Roads, parking and safety", "amount": 41253 },
-          { "name": "Grants to local groups, clubs and events", "amount": 37025 },
+          { "name": "Grants to local groups, clubs and events", "amount": 37275 },
           { "name": "Parks, play and green spaces", "amount": 20129 },
           { "name": "Community events, schools and charities", "amount": 5058 },
           { "name": "Floral displays", "amount": 4029 },
@@ -1586,7 +1753,8 @@
           "Go Fish Gowerton CIC",
           "Bantani Cymru",
           "Friends of Parc Williams",
-          "Young at Heart"
+          "Young at Heart",
+          "West Early Help Hub"
         ],
         "note": "Some projects were shared with neighbouring wards."
       },
@@ -1628,7 +1796,8 @@
             "Funded a sensory regulation zone and a school trip at Casllwchwr Primary School.",
             "Hid books in play areas across the ward for a summer book hunt.",
             "Paid for Remembrance posters in bus shelters, and laid wreaths at Loughor Monument and Kingsbridge Cemetery each year.",
-            "Helped pay for the Young at Heart Christmas party and a Christmas party at Loughor & District Workingmen's Club, shared with Gorseinon and Penyrheol's councillors."
+            "Helped pay for the Young at Heart Christmas party and a Christmas party at Loughor & District Workingmen's Club, shared with Gorseinon and Penyrheol's councillors.",
+            "Helped pay for a Christmas event at the West Early Help Hub, shared with Gorseinon and Penyrheol's councillors."
           ]
         },
         {
@@ -1764,16 +1933,16 @@
       ],
       "budget": {
         "period": "2022–27",
-        "asOf": "22 November 2026",
-        "used": 246511,
-        "payments": 59,
+        "asOf": "10 December 2026",
+        "used": 297282,
+        "payments": 62,
         "grants": 9,
         "themes": [
-          { "name": "Christmas lights, parades and events", "amount": 88872 },
-          { "name": "Floral displays", "amount": 56058 },
+          { "name": "Christmas lights, parades and events", "amount": 91192 },
+          { "name": "Floral displays", "amount": 72309 },
           { "name": "Parks, play and green spaces", "amount": 14250 },
           { "name": "Cleaning and tidier streets", "amount": 12782 },
-          { "name": "Roads, parking and safety", "amount": 10720 },
+          { "name": "Roads, parking and safety", "amount": 67920 },
           { "name": "Grants to local groups, clubs and events", "amount": 7029 },
           { "name": "Defibrillators, bleed kits and knife-crime work", "amount": 1600 },
           { "name": "Community events, schools and charities", "amount": 201 }
@@ -1854,7 +2023,8 @@
             "Roads resurfaced including Clydach Road, Pentrepoeth Road, Morfydd Street, Lon Camlad, Maes y Gwernen Road, Butterslade Grove, Christopher Road and Heol Maes Eglwys.",
             "A cleansing operative for the Morriston area paid for from our community budget.",
             "Fly-tipping cleared from the lane between Parc Avenue and Neath Road.",
-            "Bollards on Camellia Drive, a pothole repair on Francis Road and a no-parking sign at St David's Church."
+            "Bollards on Camellia Drive, a pothole repair on Francis Road and a no-parking sign at St David's Church.",
+            "New parking and traffic restrictions at sites across Morriston, a £57,200 scheme paid for from our community budget."
           ]
         },
         {
@@ -1956,10 +2126,10 @@
       ],
       "budget": {
         "period": "2022–27",
-        "asOf": "22 November 2026",
-        "used": 139218,
-        "payments": 23,
-        "grants": 7,
+        "asOf": "10 December 2026",
+        "used": 142218,
+        "payments": 24,
+        "grants": 8,
         "themes": [
           {
             "name": "Roads, parking and safety",
@@ -1971,7 +2141,7 @@
           },
           {
             "name": "Grants to local groups, clubs and events",
-            "amount": 14395
+            "amount": 17395
           },
           {
             "name": "Defibrillators, bleed kits and knife-crime work",
@@ -1998,7 +2168,8 @@
           "Pen-y-Bryn School",
           "St Alban's Church Hall",
           "Swansea Silver Rhythmaires",
-          "Merched y Wawr"
+          "Merched y Wawr",
+          "Clase4All"
         ]
       },
       "pledgeHeading": "Our Pledges",
@@ -2008,28 +2179,54 @@
           "detail": "We have invested in the creation of Hollett Park and Knoyle Park. We also funded the refurbishment of Rheidol Park. We will continue to contribute towards play equipment across the ward",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "New safety surfacing and fencing at Hollett Road playground.",
+            "New fencing at Knoyle Park.",
+            "Drainage and a new path at Cwmgelli Community Allotments, with £14,000 from the council's Community Investment Fund and £6,000 from our community budget."
+          ]
         },
         {
           "title": "Safer Community",
           "detail": "We have funded defibrillators across the ward to improve the safety of residents. We will work with police to tackle antisocial behaviour",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "New defibrillators across the ward, with Heartbeat Trust UK.",
+            "The Penlan Road and Clasemont Road closure scheme, paid for from our community budget.",
+            "Residents' parking and double yellow lines on Llangyfelach Road, and double yellow lines at the Moriah Road junction.",
+            "Bollards, signs and road markings at sites across the ward.",
+            "A dropped kerb for wheelchair access on Heol Gwyrosydd.",
+            "Fencing renewed at Gelli Aur in Treboeth.",
+            "Around £946,000 spent on roads and pavements, and 699 potholes repaired.",
+            "Roads resurfaced including Llangyfelach Road, Heol Ddu, Penfilia Road and Rheidol Avenue."
+          ]
         },
         {
           "title": "Support Local Schools",
           "detail": "We have donated to projects at Bishop Vaughan, Clase, Gwyrosydd and Pen Y Bryn. We welcomed the construction of a new local school. We will continue to be active and involved in our local schools",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "£3,000 for equipment at Ysgol Pen-y-Bryn from our community budget.",
+            "New facilities for pupils with additional learning needs at Ysgol Pen-y-Bryn and Clase Primary.",
+            "The former Daniel James school site being cleared for a new Bishop Vaughan Catholic School, now being planned.",
+            "A new special school for Swansea being planned in the ward.",
+            "Around £3.1m invested in local schools since 2022."
+          ]
         },
         {
           "title": "Cleaner Community",
           "detail": "We have placed several litter and dog bins across Mynyddbach. We will continue to promptly remove litter, fly tipping and keep our streets clean",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Fly-tipping cleared at Clase Club.",
+            "Daffodils planted at sites across the ward."
+          ]
         },
         {
           "title": "Council Housing",
@@ -2096,7 +2293,7 @@
       ],
       "budget": {
         "period": "2022–27",
-        "asOf": "22 November 2026",
+        "asOf": "10 December 2026",
         "used": 68276,
         "payments": 67,
         "grants": 10,
@@ -2152,35 +2349,71 @@
           "detail": "I pledge to continue the work for the community that Mark Thomas and the Labour Party have been doing",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Around £622,000 spent on the ward's roads and pavements, and 384 potholes repaired.",
+            "The North Gower road resurfaced from Penclawdd through Llanmorlais and Llanrhidian to Oldwalls, along with Station Road, Brynymor Road, Penclawdd Road and Gowerton Road.",
+            "A tarmac lay-by on Hermon Lane.",
+            "Double yellow lines on Hendy Road.",
+            "No-HGV signs at Heol Las Lane and at Chapel Lane in Crofty.",
+            "New gateway signs for Penclawdd.",
+            "A footpath repaired in Crofty, and a new stile opposite Abercedi Road."
+          ]
         },
         {
           "title": "Parks and Play Equipment",
           "detail": "I pledge to work to improve the play grounds in both Penclawdd and Crofty",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "The £120,000 pirate ship play area in Penclawdd, with a zip wire and an inclusive roundabout, delivered with Llanrhidian Higher Community Council.",
+            "New play equipment in Crofty Park.",
+            "New benches in Crofty and Penclawdd, on the promenade and on Beach Street.",
+            "A contribution towards a defibrillator at Penclawdd playground.",
+            "Wildflowers sown and daffodils planted every year."
+          ]
         },
         {
           "title": "Improving facilities",
           "detail": "I pledge to work alongside our sports and cultural groups to help them improve facilities",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Penclawdd Community Shed at Graig y Coed: a workshop, meeting place and outdoor classroom, with £17,500 from the council's Community Investment Fund and £7,500 from my community budget.",
+            "A contribution to floodlights at Graig y Coed.",
+            "Help for Penclawdd AFC towards building a kitchen and promoting women's and girls' football.",
+            "Support for Penclawdd RFC: external maintenance, signs for the rugby and bowls clubs, fun days and promoting rugby in the village.",
+            "Equipment and a building safety inspection for Penclawdd Brass Band.",
+            "A hearing loop and fundraising help for Llanmorlais & District Community Hall.",
+            "Penclawdd Primary School helped with fencing, furniture, picnic benches, kit, a woodland project and Rhythm and Rhyme Time."
+          ]
         },
         {
           "title": "A clean community",
           "detail": "I pledge to continue the work I started last summer keeping our villages as litter free and clean as possible",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Weeds on the Crofty revetment sprayed every year.",
+            "Skips and bags for the Llanmorlais Carnival every year.",
+            "Vegetation and hedges cut back along the footpath."
+          ]
         },
         {
           "title": "Standing up for Penclawdd",
           "detail": "I pledge to be accessible to all in the community who want to communicate with me",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Donations to The Sharing Table's Christmas hampers every year.",
+            "Christmas lunch for older residents with Penclawdd RFC.",
+            "Support for Gower Commons Safety Action Group, Gower Voluntary Transport and the Llanmorlais & District Carnival.",
+            "Help for Tabernacle Church's mother and toddler group."
+          ]
         }
       ],
       "councillors": [
@@ -2224,7 +2457,7 @@
       ],
       "budget": {
         "period": "2022–27",
-        "asOf": "22 November 2026",
+        "asOf": "10 December 2026",
         "used": 106744,
         "payments": 38,
         "grants": 25,
@@ -2280,7 +2513,10 @@
           "detail": "We will fund an operative to help keep our streets clean by clearing litter, removing weeds and undertaking minor works. We will install new bins at suitable locations across Penderry ward",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Summer bedding planted in seven planters, and daffodil bulbs planted across the ward."
+          ]
         },
         {
           "title": "Investing in our local shops",
@@ -2294,21 +2530,45 @@
           "detail": "We will continue to invest in our parks and play areas, and create new sports facilities for local clubs to use at Clywd School",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Mynydd Newydd skate park upgraded: a £120,000 project paid for by the council's Community Investment Fund, its skate park programme and our community budget.",
+            "A new multi-use games area on Broughton Avenue in Blaen-y-Maes.",
+            "New play equipment and safety surfacing at Blaen-y-Maes playground.",
+            "Wet pour safety surfacing at Heol Frank Park in Penlan, with £12,690 from our community budget.",
+            "A mini wheels course for Blaen-y-Maes approved, a £45,000 project with £13,500 from our community budget.",
+            "Football pitch drainage at Clwyd Primary School.",
+            "New sports hall flooring at Blaen-y-Maes Community Centre.",
+            "More than £168,000 invested in the ward's play areas since 2022."
+          ]
         },
         {
           "title": "Supporting residents and local groups",
           "detail": "We will work with charities and organisation to support residents who are facing poverty and have been hit by the cost of living crisis",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Donations to local food banks: Big Bocs Bwyd at Clwyd Community Primary School, Penderry Community Hub, Blaen-y-Maes and Penlan South Community Centre.",
+            "Christmas hampers, meals and selection boxes through Blaen-y-Maes Drop In Centre, the community centres and Penderry Community Hub.",
+            "A cookery project at Penderry Community Hub, and garden projects with the Drop In Centre and Penlan Community Focus.",
+            "Support for Blaen-y-Maes Drop In Centre and its Housebound Club.",
+            "CCTV and a baby changing unit for Blaen-y-Maes Community Centre.",
+            "Help for local clubs: kit and trophies for Penlan RFC, tracksuits for the boxing club at Blaen-y-Maes Community Centre, and support for Kokomo and Yokoso karate clubs.",
+            "A defibrillator and cabinet with Heartbeat Trust UK.",
+            "The crossing on Pentregethin Road renewed, paid for jointly with Cockett's councillors."
+          ]
         },
         {
           "title": "Better housing",
           "detail": "We will work with Swansea Labour council to continue to invest in our council homes and also continue to build new energy efficient homes in Penderry for residents",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Six new council flats at the former Penlan housing office.",
+            "Four flats for people on the housing waiting list at the former Sparks youth centre in Blaen-y-Maes."
+          ]
         }
       ],
       "councillors": [
@@ -2360,7 +2620,7 @@
       ],
       "budget": {
         "period": "2022–27",
-        "asOf": "22 November 2026",
+        "asOf": "10 December 2026",
         "used": 55719,
         "payments": 53,
         "grants": 22,
@@ -2430,14 +2690,33 @@
           "detail": "We will provide safe spaces for our children and young people to socialise and play and maintain the ecology in our Park",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "A new concrete skate park at Coed Bach, with mini ramps, a volcano and a pump roller.",
+            "Coed Bach Park play area upgraded, and Garnswllt play area improved.",
+            "A dirt track and social area approved and out to tender: a £57,000 project, with £9,000 from the community budget.",
+            "A bid to bring back the play area at Dantwyn Park approved in principle by the council's Community Investment Fund.",
+            "Support for the Friends of Coed Bach Park.",
+            "Daffodils planted every year."
+          ]
         },
         {
           "title": "Supporting Our Community",
           "detail": "We will continue to develop Pontarddulais Area Food Bank, preventing food poverty",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Donations to Pontarddulais Area Food Bank, including Christmas vouchers for children.",
+            "Donations to The Sharing Table's Christmas hampers.",
+            "A warm hub at Bont Elim Community Church.",
+            "Start-up help for a men's and women's shed at The Ivy's.",
+            "Help with Pontarddulais RFC's clubhouse roof, the football club's pitch and the cricket club's repairs after a break-in.",
+            "Hanging baskets across the town every year and help with street cleaning, with Pontarddulais Town Council.",
+            "New murals in the town.",
+            "Repairs to the sports hall at Pontarddulais Comprehensive and to the yard at Pontarddulais Primary School.",
+            "Fire-proof curtains for Garnswllt Welfare Association, and planters and troughs in Garnswllt."
+          ]
         },
         {
           "title": "Increase the supply of Affordable Housing",
@@ -2451,14 +2730,30 @@
           "detail": "We will continue to work with the Police and residents to tackle speeding and anti-social behaviour in the town",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Extra CCTV at Pontarddulais Comprehensive School.",
+            "Parking restrictions and signs on St Teilo Road, and new signs and road markings at James Street, Alltiago Road and Gwynfryn Road.",
+            "Bollards at the junction of Glanyrafon Road and Glynllwchwr Road.",
+            "Help for Pontarddulais Primary School with children's safety outside the school.",
+            "Splash trips for local children, run with schools and the police.",
+            "Fly-tipping cleared from Cambrian Place car park.",
+            "Around £410,000 spent on roads and pavements and 838 potholes repaired, with Glynhir Road and Pentre Road resurfaced."
+          ]
         },
         {
           "title": "Social Care",
           "detail": "We will continue working with the Manager of The Hollies to ensure first class service delivery and staff retention",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "A new shed in the grounds of The Hollies.",
+            "A TV and sensory area for residents of The Hollies.",
+            "A Jubilee celebration at The Hollies.",
+            "Alterations to the day room at Robert Davies Court, and a day trip for its residents.",
+            "Support for Vision Impaired West Glamorgan and Age Concern."
+          ]
         }
       ],
       "councillors": [
@@ -2501,10 +2796,10 @@
       ],
       "budget": {
         "period": "2022–27",
-        "asOf": "22 November 2026",
-        "used": 28646,
-        "payments": 20,
-        "grants": 12,
+        "asOf": "10 December 2026",
+        "used": 31646,
+        "payments": 21,
+        "grants": 13,
         "themes": [
           {
             "name": "Parks, play and green spaces",
@@ -2512,7 +2807,7 @@
           },
           {
             "name": "Grants to local groups, clubs and events",
-            "amount": 4860
+            "amount": 7860
           },
           {
             "name": "Community events, schools and charities",
@@ -2544,14 +2839,25 @@
           "detail": "As your Councillor I will be accessible to all residents and listen to the Community I represent to ensure your voice is heard",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Support for the 11 o'clock Club, including its warm hub and outdoor facilities.",
+            "Outdoor storage for Pontlliw Primary School.",
+            "Christmas hampers and toy vouchers through Pontarddulais Food Bank and The Sharing Table.",
+            "Help for local groups with their Christmas events."
+          ]
         },
         {
           "title": "A community to be proud of",
           "detail": "I will work hard to ensure the ward continues to look cared for and is a place to be proud of",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "The Friends of Pontlliw Park supported with their community hub, warm hub, holiday hunger work and summer activities.",
+            "Heol y Twyn resurfaced, around £100,000 spent on roads and pavements, and 64 potholes repaired.",
+            "Chippings for Gwenlais Lane."
+          ]
         },
         {
           "title": "Keeping our streets clean",
@@ -2572,7 +2878,13 @@
           "detail": "Seek investment in our parks and play areas.",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Pontlliw play area upgraded, an investment of almost £110,000.",
+            "New play equipment for Tircoed Village.",
+            "Safety barriers and a dug-out at Pontlliw Park, needed for the football team to move up a division, with £20,958 from the council's Community Investment Fund and £8,982 from my community budget.",
+            "Help to set up Pontlliw's junior football team, and kit for Pontlliw Football Club."
+          ]
         }
       ],
       "councillors": [
@@ -2646,21 +2958,41 @@
           "detail": "We will help reduce the impact of the cost of living crisis on local residents.",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Christmas hampers for local families every year, with turkey crowns and fresh fruit.",
+            "Donations to Swansea Food Bank, to The Cwtch to help families at Christmas, and to Baby Basics at St Thomas Church.",
+            "A learn-to-cook-on-a-budget course with GSP Community Regeneration Partnership.",
+            "Support for The Sharing Table's work with Danygraig School.",
+            "Help with subs, uniforms and activities for 1st Winch Wen Rainbows."
+          ]
         },
         {
           "title": "Monkey Park",
           "detail": "We will improve the facilities at Monkey Park.",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "£20,000 committed from our community budget to a scheme for Monkey Park."
+          ]
         },
         {
           "title": "Community clubs and events",
           "detail": "We will continue to work as community volunteers, delivering for our community by running clubs, groups, events and trips.",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "The St Thomas Summer of Fun and family fun days every year.",
+            "Summer activities, Christmas events, the playgroup and after-school clubs at Port Tennant Community Centre, and a new table tennis table.",
+            "A men's group started with GSP Community Regeneration Partnership, and its summer activities supported.",
+            "A spectator barrier and dug-outs with seating for Port Tennant Colts at Bryn Bidder playing fields, through the council's Community Investment Fund.",
+            "Help for Jersey Bowls Club, and a bike rack in Jersey Park.",
+            "A replacement war memorial and educational events with SOMM.",
+            "Christmas events with the Parish of St Thomas & Kilvey, and a Halloween party.",
+            "Donations to Port Tennant Colts, 1st Danygraig Brownies, the Boys' Brigade, Cando Hub and Sight Life."
+          ]
         },
         {
           "title": "Eastside Carnival",
@@ -2679,12 +3011,12 @@
       ],
       "budget": {
         "period": "2022–27",
-        "asOf": "22 November 2026",
-        "used": 150103,
-        "payments": 66,
-        "grants": 25,
+        "asOf": "10 December 2026",
+        "used": 151403,
+        "payments": 67,
+        "grants": 26,
         "themes": [
-          { "name": "Grants to local groups, clubs and events", "amount": 25560 },
+          { "name": "Grants to local groups, clubs and events", "amount": 26860 },
           { "name": "Parks, play and green spaces", "amount": 12231 },
           { "name": "Roads, parking and safety", "amount": 12013 },
           { "name": "Christmas, summer fun days and events", "amount": 9181 },
@@ -2753,7 +3085,7 @@
       ],
       "budget": {
         "period": "2022–27",
-        "asOf": "22 November 2026",
+        "asOf": "10 December 2026",
         "used": 174939,
         "payments": 51,
         "grants": 20,
@@ -2973,9 +3305,9 @@
       ],
       "budget": {
         "period": "2022–27",
-        "asOf": "22 November 2026",
-        "used": 72800,
-        "payments": 50,
+        "asOf": "10 December 2026",
+        "used": 73240,
+        "payments": 51,
         "grants": 11,
         "themes": [
           {
@@ -2996,7 +3328,7 @@
           },
           {
             "name": "Christmas lights and events",
-            "amount": 2500
+            "amount": 2940
           },
           {
             "name": "Sport and clubs",
@@ -3061,7 +3393,8 @@
             "New trees planted, including a memorial tree.",
             "Around £292,000 spent on Waunarlwydd's roads and pavements, including Roseland Road, and 590 potholes repaired.",
             "Victoria Road given a full resurfacing.",
-            "Bus shelters across the ward repainted."
+            "Bus shelters across the ward repainted.",
+            "A Christmas tree paid for from my community budget."
           ]
         },
         {
@@ -3150,7 +3483,7 @@
       ],
       "budget": {
         "period": "2022–27",
-        "asOf": "22 November 2026",
+        "asOf": "10 December 2026",
         "used": 122515,
         "payments": 25,
         "grants": 3,
@@ -3192,35 +3525,67 @@
           "detail": "We are fully committed to the skatepark at Llwynderw and other facilities for younger people such as basketball and netball courts, and improving what's on offer in our parks",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "A trim trail with fitness equipment and a mini space net in West Cross Woods, paid for from our community budget.",
+            "A new woodland play area in West Cross Woods, shaped by local residents and children.",
+            "Yalton play area upgraded, and a new seafront play area with wheelchair-accessible equipment.",
+            "Play equipment upgraded at Fairwood Road.",
+            "A bike rack at Llwynderw School.",
+            "More than £134,000 invested in the ward's play areas since 2022."
+          ]
         },
         {
           "title": "Safer streets",
           "detail": "We will work with local police and residents to tackle antisocial behaviour and speeding in the ward, making the area safer, particularly for pedestrians",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "£10,000 from our community budget towards a crossing at Llwynderw School.",
+            "Dropped kerbs at locations across the ward.",
+            "A contribution towards pencil bollards outside Mayals Primary School.",
+            "A survey for a new pedestrian crossing.",
+            "Two new bus shelters, on West Cross Lane and on Mumbles Road at the Norton Avenue junction.",
+            "Around £539,000 spent on roads and pavements, and 409 potholes repaired.",
+            "Roads resurfaced including West Cross Avenue, Westland Avenue, West Cross Lane and Brookvale Road, with Chestnut Avenue next."
+          ]
         },
         {
           "title": "Businesses at the heart of our community",
           "detail": "We will promote and support our local businesses and encourage footfall by developing pleasant community spaces to socialise around the top shops and bottom shops",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "New benches on West Cross Lane and the village green.",
+            "Picnic benches at the Linden Centre."
+          ]
         },
         {
           "title": "Greener, cleaner West Cross",
           "detail": "We will take climate action locally, protecting and enhancing our green spaces, supporting Plastic Free Mumbles and recycling-on-the-go",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "Wildflower seed for local schools, and daffodils and spring bulbs planted.",
+            "Better access at Washing House Brook under way, with a new path and an access ramp, backed with £28,500 from our community budget alongside the council's Community Investment Fund.",
+            "A contribution to the tarmac path through Slade Gardens and Oystermouth Cemetery.",
+            "Six new energy-saving council bungalows at The Circle, with solar panels, battery storage and ground source heating."
+          ]
         },
         {
           "title": "Tackling social isolation",
           "detail": "We will ensure there are opportunities to meet friends and neighbours and take part in social activities locally, particularly for older people in the ward",
           "status": "",
           "evidence": "",
-          "evidenceUrl": ""
+          "evidenceUrl": "",
+          "done": [
+            "New lighting at West Cross Community Centre.",
+            "Donations to the Red Community Project.",
+            "A donation to The Sharing Table's Christmas hampers."
+          ]
         }
       ],
       "councillors": [
