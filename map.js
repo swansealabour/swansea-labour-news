@@ -22,6 +22,9 @@
   root.setAttribute("data-sl-done", "");
 
   var LEAFLET = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  // Fingerprints of those two files: the browser refuses to run them if they ever differ
+  var LEAFLET_JS_HASH = "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==";
+  var LEAFLET_CSS_HASH = "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==";
   var height = parseInt(root.getAttribute("data-height") || "560", 10);
   var showList = root.getAttribute("data-list") !== "off";
   var showImprint = root.getAttribute("data-imprint") !== "off";
@@ -75,7 +78,7 @@
     "#sl-map .slm-invest-grid li{margin:0;padding:10px 12px;background:rgba(255,255,255,.12);border-radius:6px;font-size:.88em;line-height:1.35}" +
     "#sl-map .slm-invest-grid li::before{content:none;display:none}" +
     "#sl-map .slm-invest-grid b{display:block;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:1.75em;letter-spacing:.02em;line-height:1.1;color:#FBE70D}" +
-    "#sl-map .slm-invest-note{margin:12px 0 0;font-size:.78em;opacity:.85}";
+    "#sl-map .slm-invest-note{margin:12px 0 0;font-size:.78em}";
   document.head.appendChild(css);
 
   function el(tag, cls, text) {
@@ -107,11 +110,12 @@
     if (window.L) return Promise.resolve(window.L);
     if (!document.querySelector('link[href*="leaflet"]')) {
       var l = document.createElement("link");
-      l.rel = "stylesheet"; l.href = LEAFLET + "leaflet.min.css";
+      l.rel = "stylesheet"; l.integrity = LEAFLET_CSS_HASH; l.crossOrigin = "anonymous"; l.href = LEAFLET + "leaflet.min.css";
       document.head.appendChild(l);
     }
     return new Promise(function (res, rej) {
       var s = document.createElement("script");
+      s.integrity = LEAFLET_JS_HASH; s.crossOrigin = "anonymous";
       s.src = LEAFLET + "leaflet.min.js";
       s.onload = function () { res(window.L); };
       s.onerror = rej;
@@ -124,7 +128,8 @@
   }
 
   root.textContent = "Loading map…";
-  Promise.all([getJson("delivery.json"), getJson("articles.json"), loadLeaflet(), getJson("capital.json")]).then(function (res) {
+  // (the news file is only needed for the imprint line, which the website's own page switches off)
+  Promise.all([getJson("delivery.json"), showImprint ? getJson("articles.json") : Promise.resolve(null), loadLeaflet(), getJson("capital.json")]).then(function (res) {
     var data = res[0], news = res[1], L = res[2], capital = res[3];
     var capWards = (capital && capital.wards) || [];
     var projects = ((data && data.projects) || []).filter(function (p) { return isFinite(p.lat) && isFinite(p.lng); });
