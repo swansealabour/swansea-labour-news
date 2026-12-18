@@ -30,7 +30,7 @@ concurrency:
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 60
     steps:
       # Always start from the newest files, not the ones as they were when this run was asked for.
       # Runs queue up behind each other, so an older copy can lack the record of what the run
@@ -76,6 +76,7 @@ jobs:
           const PAGE_WANTED = (process.env.FACEBOOK_PAGE || "Swansea Labour Councillors").trim(); // name or ID, used when the key covers several Pages
           const WAIT_MS = Number(process.env.WAIT_MS ?? 12 * 60 * 1000); // how long to wait for the website to catch up
           const POLL_MS = Number(process.env.POLL_MS ?? 20 * 1000);
+          const GAP_MS = Number(process.env.GAP_MS ?? 4 * 60 * 1000); // pause between two new posts, so stories published together do not land on the Page at once
           const MAX_AGE_MS = 48 * 60 * 60 * 1000; // never post a story sent more than two days ago
           const KEEP_MS = 90 * 24 * 60 * 60 * 1000;
           const NEEDED = ["pages_manage_posts", "pages_read_engagement", "pages_manage_engagement"];
@@ -222,7 +223,7 @@ jobs:
 
             const todo = live.filter((i) => { const r = state.items[i.guid]; return !r || (r.style === "image" && r.post_id && !r.comment_id && (r.comment_tries || 0) < 6); })
               .sort((a, b) => a.sent - b.sent);
-            let plainLeft = 0, posted = 0;
+            let plainLeft = 0, posted = 0, lastNew = 0;
             for (const item of todo) {
               const started = !!state.items[item.guid];
               const leave = (why, say) => { state.items[item.guid] = { at: new Date().toISOString(), title: item.title, left: why }; if (say) log(`${say}: ${item.title}`); };
@@ -237,7 +238,11 @@ jobs:
                 log(`Not on the website yet, so left for the next run: ${item.title}`);
                 continue;
               }
-              try { await postStory(page, item, state); posted++; }
+              if (!started && lastNew && lastNew + GAP_MS > Date.now()) {
+                log(`Waiting a few minutes before the next post, so they do not all land at once…`);
+                await sleep(lastNew + GAP_MS - Date.now());
+              }
+              try { await postStory(page, item, state); posted++; if (!started) lastNew = Date.now(); }
               catch (e) {
                 // Facebook's "you are posting too often" pause (code 368) clears by itself, so a story
                 // sent in the last six hours is quietly tried again next run instead of failing the run.
