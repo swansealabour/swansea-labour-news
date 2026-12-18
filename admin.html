@@ -104,9 +104,39 @@
   .rail, .editor { min-width: 0; }
   @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } .rail, main:has(.status:not(:empty):not(.idle)) .rail { position: static; max-height: none; } }
   .list { display: flex; flex-direction: column; gap: 8px; }
-  .item { display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--panel); color: inherit; border-radius: 10px; padding: 12px 14px; font: inherit; cursor: pointer; }
+  .item { width: 100%; text-align: left; border: 1px solid var(--line); background: var(--panel); color: inherit; border-radius: 10px; padding: 12px 14px; font: inherit; cursor: pointer; }
   .item:hover { border-color: var(--line-strong); }
   .item[aria-current="true"] { border-color: var(--red); box-shadow: inset 4px 0 0 var(--red); }
+  .item { display: flex; gap: 11px; align-items: flex-start; }
+  .item-text { flex: 1; min-width: 0; }
+  .item-thumb { flex: none; width: 58px; height: 58px; object-fit: cover; border-radius: 7px; background: var(--line); display: block; }
+  .item-thumb.none { background: var(--red-text); opacity: .85; }
+  .badge.ready { background: var(--text); color: var(--panel); border-color: transparent; }
+  .rail-btn { width: 100%; margin: 0 0 10px; }
+  .list + .rail-btn { margin: 12px 0 0; }
+  dialog.preview { width: min(1080px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--bg); color: var(--text); }
+  dialog.preview::backdrop { background: rgba(0, 0, 0, .55); }
+  .pv-bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px 18px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .pv-bar .hint { margin: 0; flex: 1; min-width: 200px; }
+  .pv-cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; padding: 18px; }
+  .pv-cols h3 { margin: 0 0 8px; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .pv-social h3:not(:first-child) { margin-top: 18px; }
+  .pv-web, .pv-post { background: #fff; color: #1c1c1c; border: 1px solid var(--line); border-radius: 10px; }
+  .pv-web { padding: 22px 24px; font-size: 16.5px; line-height: 1.6; }
+  .pv-web h2 { margin: 0 0 14px; font-size: 28px; line-height: 1.15; }
+  .pv-web figure { margin: 0 0 16px; }
+  .pv-web img, .pv-post img, .pv-post canvas { display: block; width: 100%; height: auto; }
+  .pv-web img { border-radius: 8px; }
+  .pv-web figcaption, .pv-small, .pv-date { color: #625d58; font-size: 13px; }
+  .pv-date { margin: 0 0 4px; font-weight: 700; }
+  .pv-web p { margin: 0 0 14px; }
+  .pv-nophoto { display: grid; place-items: center; aspect-ratio: 16/9; margin-bottom: 16px; border-radius: 8px; background: #d40038; color: #fff; font-weight: 800; font-size: 22px; }
+  .pv-post { overflow: hidden; }
+  .pv-text { margin: 0; padding: 12px 14px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14.5px; line-height: 1.45; }
+  .pv-none { background: #f0f2f5; color: #625d58; font-weight: 600; }
+  .pv-link { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; background: #f0f2f5; font-size: 13px; color: #625d58; }
+  .pv-link strong { color: #1c1c1c; font-size: 15px; }
+  @media (max-width: 800px) { .pv-cols { grid-template-columns: 1fr; } }
   .item-title { display: block; font-weight: 650; line-height: 1.35; }
   .item-meta { display: flex; flex-wrap: wrap; gap: 5px 8px; align-items: center; margin-top: 7px; color: var(--muted); font-size: 12.5px; }
   .editor > .card:first-of-type { margin-top: 10px; }
@@ -223,7 +253,7 @@
       <a id="site-link" href="https://www.swansealabour.org/news" target="_blank" rel="noopener">View the website ↗</a>
       <span id="conn" class="conn">Not connected</span>
       <span id="site-state" class="conn" role="status"></span>
-      <span class="version">v3.1</span>
+      <span class="version">v4.0</span>
     </div>
   </div>
 </header>
@@ -258,7 +288,7 @@
       <input id="c-token" type="password" autocomplete="off">
       <p class="hint">A fine-grained token with Contents: read and write on just these two repositories.</p>
       <div class="btns"><button class="primary" id="c-save">Save and connect</button></div>
-      <p class="hint" style="margin-top:18px">Something not working in this version? The previous version of this tool is kept at <a href="admin-v1.html">admin-v1.html</a>. It uses the same connection.</p>
+      <p class="hint" style="margin-top:18px">Something not working in this version? The previous version of this tool (v3.1) is kept at <a href="admin-v3.html">admin-v3.html</a>. It uses the same connection.</p>
     </div>
   </section>
 </main>
@@ -616,30 +646,86 @@ async function readJson(repo, path) {
 const put = (repo, path, content, sha, message) =>
   gh(repo, path, { method: "PUT", body: JSON.stringify({ message, content, ...(sha && { sha }) }) });
 const writeJson = (repo, path, data, sha, message) => put(repo, path, b64encode(JSON.stringify(data, null, 2) + "\n"), sha, message);
-const writeText = (repo, path, text, sha, message) => put(repo, path, b64encode(text), sha, message);
-// For files built from articles.json (sitemap, share pages, feed): GitHub sometimes rejects a
-// save made straight after another (409), so fetch the latest sha and try again.
-async function writeGenerated(repo, path, text, sha, message) {
-  for (let attempt = 1; ; attempt++) {
-    try { return await writeText(repo, path, text, sha, message); } catch (e) {
-      if (attempt >= 3 || !/GitHub (409|422)/.test(e.message)) throw e;
-      await new Promise((r) => setTimeout(r, 1500 * attempt));
-      const existing = await gh(repo, path);
-      if (existing && b64decode(existing.content) === text) return;
-      sha = existing && existing.sha;
-    }
-  }
-}
+
 async function writeB64(repo, path, b64, message) {
   const existing = await gh(repo, path);
   return put(repo, path, b64, existing && existing.sha, message);
 }
-const deleteFile = (repo, path, sha, message) =>
-  gh(repo, path, { method: "DELETE", body: JSON.stringify({ message, sha }) });
-async function deleteFolder(repo, path, message) {
-  const items = await gh(repo, path);
-  if (!Array.isArray(items)) return;
-  for (const f of items) if (f.type === "file") await deleteFile(repo, f.path, f.sha, message);
+
+// ---- v4: one save per action ----
+// Until v4 every action was a string of separate saves (each photo, the story list, each share
+// page, three feeds, the sitemap, the draft), each one its own change on GitHub. A dropped
+// connection half way left the site half saved, and the Facebook job could start on the first of
+// them. Now an action's files go to GitHub together, as one change that either all happens or
+// doesn't (GitHub's "git data" API: blobs, a tree, a commit, then move the branch to it).
+async function ghApi(repo, path, opts = {}) {
+  const res = await fetch(`https://api.github.com/repos/${conn.owner}/${repo}${path ? "/" + path : ""}`, {
+    ...opts,
+    headers: { Authorization: `Bearer ${conn.token}`, Accept: "application/vnd.github+json", ...(opts.body && { "Content-Type": "application/json" }) },
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    const err = new Error(`GitHub ${res.status}: ${(await res.json().catch(() => ({}))).message || res.statusText}`);
+    err.status = res.status;
+    throw err;
+  }
+  return res.json();
+}
+const post = (body) => ({ method: "POST", body: JSON.stringify(body) });
+const branchOf = {};
+// Where a repository's branch points now: its newest commit and that commit's tree.
+async function headOf(repo) {
+  if (!branchOf[repo]) branchOf[repo] = (await ghApi(repo, "")).default_branch || "main";
+  const ref = await ghApi(repo, `git/ref/heads/${branchOf[repo]}`);
+  const commit = await ghApi(repo, `git/commits/${ref.object.sha}`);
+  return { head: ref.object.sha, tree: commit.tree.sha };
+}
+// Saves a set of files as one change. changes: [{ path, text } | { path, b64 } | { path, remove: true }].
+// guard: { base, path, sha } from the read this save was worked out from. If something else was
+// saved meanwhile (the Facebook job's record, most often) the change is put on top of it, unless
+// the guarded file itself has changed: then nothing is saved, so no one's work is overwritten.
+async function commitFiles(repo, message, changes, guard) {
+  if (!changes.length) return;
+  const entries = [];
+  for (const c of changes) {
+    const entry = { path: c.path, mode: "100644", type: "blob" };
+    if (c.remove) entry.sha = null;
+    else if (c.b64 != null) entry.sha = (await ghApi(repo, "git/blobs", post({ content: c.b64, encoding: "base64" }))).sha;
+    else entry.content = c.text;
+    entries.push(entry);
+  }
+  let base = (guard && guard.base) || await headOf(repo);
+  for (let attempt = 1; ; attempt++) {
+    const tree = await ghApi(repo, "git/trees", post({ base_tree: base.tree, tree: entries }));
+    if (tree.sha === base.tree) return; // nothing is different, so there is nothing to save
+    const commit = await ghApi(repo, "git/commits", post({ message, tree: tree.sha, parents: [base.head] }));
+    try {
+      await ghApi(repo, `git/refs/heads/${branchOf[repo]}`, { method: "PATCH", body: JSON.stringify({ sha: commit.sha, force: false }) });
+      return;
+    } catch (e) {
+      if (e.status !== 422 || attempt >= 4) throw e;
+      const now = await headOf(repo);
+      if (now.head === base.head) throw e;
+      if (guard && guard.path) {
+        const f = await gh(repo, `${guard.path}?ref=${now.head}`);
+        if (((f && f.sha) || "") !== (guard.sha || "")) throw new Error("The stories on GitHub changed while you were saving (another window, perhaps). Nothing was saved. Reload this page and try again.");
+      }
+      base = now;
+    }
+  }
+}
+// The files in a folder, as changes that remove them (GitHub refuses to remove a file that isn't there).
+async function removalsIn(repo, folder, keep = new Set()) {
+  const items = await gh(repo, folder);
+  return (Array.isArray(items) ? items : []).filter((f) => f.type === "file" && !keep.has(f.path)).map((f) => ({ path: f.path, remove: true }));
+}
+// The published stories as they are on GitHub right now, with what commitFiles needs to notice
+// if they change before this window saves.
+async function readStories() {
+  const base = await headOf(conn.site);
+  const f = await gh(conn.site, `articles.json?ref=${base.head}`);
+  const data = f ? JSON.parse(b64decode(f.content || await readRawB64(conn.site, `articles.json?ref=${base.head}`))) : { imprint: "", articles: [] };
+  return { data, guard: { base, path: "articles.json", sha: f ? f.sha : "" } };
 }
 
 // Shrink a photo chosen on this computer to fit 1600 x 1600 and return base64 JPEG.
@@ -667,10 +753,6 @@ function sitemapXml(pageUrl, articles) {
     rows.push(`  <url><loc>${esc(pageUrl + "?article=" + encodeURIComponent(a.id))}</loc>${mod ? `<lastmod>${mod}</lastmod>` : ""}</url>`);
   }
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows.join("\n")}\n</urlset>\n`;
-}
-async function writeSitemap(articles) {
-  const existing = await gh(conn.site, "sitemap.xml");
-  await writeGenerated(conn.site, "sitemap.xml", sitemapXml(pageUrlOf(state.config), articles), existing && existing.sha, "Update sitemap");
 }
 // ---- Share pages: share/<id>.html, one per article ----
 // Facebook, X and WhatsApp build link previews from raw HTML without running scripts, so the
@@ -720,22 +802,6 @@ ${image.width ? `<meta property="og:image:width" content="${image.width}">\n<met
 </html>
 `;
 }
-// Writes only the pages that are new or have changed, so most saves add no extra commits.
-async function writeSharePages(articles) {
-  const pageUrl = pageUrlOf(state.config);
-  const dir = (await gh(conn.site, "share")) || [];
-  const shas = new Map((Array.isArray(dir) ? dir : []).map((f) => [f.name, f.sha]));
-  for (const a of articles) {
-    const name = `${a.id}.html`;
-    const html = shareHtml(a, pageUrl);
-    const sha = shas.get(name);
-    if (sha) {
-      const f = await gh(conn.site, `share/${name}`);
-      if (f && b64decode(f.content) === html) continue;
-    }
-    await writeGenerated(conn.site, `share/${name}`, html, sha, `Share page: ${a.headline}`);
-  }
-}
 // ---- Social feeds: feed.xml (Facebook) and x.xml (X) list the articles ticked "Post to Facebook and X" ----
 // Zapier watches this feed and posts each new item to the Swansea Labour Councillors page.
 // An article's "facebook" field holds when it was sent; each item's link is its share page,
@@ -772,24 +838,36 @@ ${items.join("\n")}
 </rss>
 `;
 }
-async function writeFeed(articles) {
+// v4: everything the website side needs for a change to the stories, saved as one change.
+// tx comes from readStories(). opts.touched: ids of the stories whose share page must be written
+// (until v4 every share page was re-read and compared on every save, one request per published
+// story). opts.removed: ids taken off the website, whose share page becomes a "no longer
+// available" page. opts.allShare: write every share page (the Rebuild button, or a new website
+// address). opts.files: photos and other files that belong to the same change.
+async function saveSite(tx, articles, message, opts = {}) {
   const pageUrl = pageUrlOf(state.config);
-  for (const [path, xml, message] of [
-    ["feed.xml", feedXml(pageUrl, articles, state.config), "Update Facebook feed"],
-    ["x.xml", feedXml(pageUrl, articles, state.config, xTextOf, "X", false), "Update X feed"],
-    ["instagram.xml", feedXml(pageUrl, articles, state.config, instagramTextOf, "Instagram"), "Update Instagram feed"],
-  ]) {
-    const existing = await gh(conn.site, path);
-    if (existing && b64decode(existing.content) === xml) continue;
-    await writeGenerated(conn.site, path, xml, existing && existing.sha, message);
-  }
+  const payload = { imprint: opts.imprint != null ? opts.imprint : tx.data.imprint, pageUrl, articles };
+  const share = opts.allShare ? articles : articles.filter((a) => (opts.touched || []).includes(a.id));
+  await commitFiles(conn.site, message, [
+    ...(opts.files || []),
+    { path: "articles.json", text: JSON.stringify(payload, null, 2) + "\n" },
+    ...share.map((a) => ({ path: `share/${a.id}.html`, text: shareHtml(a, pageUrl) })),
+    ...(opts.removed || []).map((id) => ({ path: `share/${id}.html`, text: removedShareHtml(id, pageUrl) })),
+    { path: "feed.xml", text: feedXml(pageUrl, articles, state.config) },
+    { path: "x.xml", text: feedXml(pageUrl, articles, state.config, xTextOf, "X", false) },
+    { path: "instagram.xml", text: feedXml(pageUrl, articles, state.config, instagramTextOf, "Instagram") },
+    { path: "sitemap.xml", text: sitemapXml(pageUrl, articles) },
+  ], tx.guard);
+  state.published = { data: payload };
 }
-async function writeSite(data, sha, message) {
-  const payload = { imprint: data.imprint, pageUrl: pageUrlOf(state.config), articles: data.articles };
-  await writeJson(conn.site, "articles.json", payload, sha, message);
-  await writeSharePages(payload.articles);
-  await writeFeed(payload.articles);
-  await writeSitemap(payload.articles);
+// Draws the Drafts and Published tabs again from what this window now holds, without reading
+// everything back from GitHub (until v4 every action ended with a full reload).
+function redraw() {
+  state.drafts.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+  setCounts();
+  renderDrafts();
+  renderPublished();
+  checkWebsite();
 }
 
 // ---- Loading ----
@@ -829,6 +907,184 @@ function leaveEdits() {
 }
 window.addEventListener("beforeunload", (e) => { if (state.dirty) { e.preventDefault(); e.returnValue = ""; } });
 
+// ---- v4: publishing from a draft's saved form ----
+// A draft as it is written to GitHub: without the notes this window keeps on it (where it lives,
+// and the bytes of photos already read).
+function draftFile(d) {
+  const { _path, _sha, ...rest } = d;
+  return JSON.stringify({ ...rest, images: (rest.images || []).map(({ b64, ...im }) => im) }, null, 2) + "\n";
+}
+// Which draft to show once the given ones have gone (published, rejected or marked ready): the
+// next one down the list, or the one before if they were last. skipReady passes over drafts
+// already marked ready, so checking a batch moves from one unchecked story to the next.
+function draftAfter(ids, skipReady = false) {
+  const gone = new Set(ids);
+  const at = state.drafts.findIndex((x) => gone.has(x.id));
+  const rest = state.drafts.filter((x) => !gone.has(x.id) && !(skipReady && x.ready));
+  if (!rest.length) return null;
+  const later = state.drafts.slice(Math.max(at, 0)).find((x) => rest.includes(x));
+  return (later || rest[rest.length - 1]).id;
+}
+// Turns a draft into the story that goes on the website, with the files that go with it: its
+// photos, and the headline image if it is being sent to Facebook in that style.
+async function storyFromDraft(d, existing) {
+  const used = (d.images || []).filter((im) => im && (im.file || im.b64) && im.use !== false);
+  const files = [], images = [];
+  for (const [i, im] of used.entries()) {
+    if (!im.b64) im.b64 = await readRawB64(conn.engine, im.file);
+    const src = `images/${d.id}/${i + 1}.jpg`;
+    files.push({ path: src, b64: im.b64 });
+    images.push({ src, alt: im.alt || "", caption: im.caption || "", credit: im.credit || "", width: im.width, height: im.height });
+  }
+  const now = new Date().toISOString();
+  const previous = existing.find((a) => a.id === d.id);
+  // Ticked quotes go in just before the closing paragraph.
+  const quotes = wardQuoteParagraphs((d.ward_quotes || []).filter((q) => q.agreed));
+  const body = (d.body || []).slice();
+  if (quotes.length) body.splice(Math.max(body.length - 1, 0), 0, ...quotes);
+  const article = {
+    id: d.id,
+    // A story put back into Drafts keeps the date it was first published.
+    date: previous ? previous.date : d.originalDate || now,
+    updated: now,
+    headline: d.headline,
+    summary: d.summary,
+    body,
+    images,
+    wards: d.wards || [],
+    ...(d.topic && { topic: d.topic }),
+    sourceName: d.sourceName || "",
+    sourceTitle: d.source_title || "",
+    sourceDate: d.source_date || "",
+    sourceUrl: d.sourceUrl || "",
+  };
+  if (d.facebookText && d.facebookText !== autoFacebookText(article, state.config)) article.facebookText = d.facebookText;
+  if (previous && previous.facebook) Object.assign(article, facebookFields(previous), previous.socialImage && { socialImage: previous.socialImage });
+  else if (d.postSocial) {
+    Object.assign(article, newFacebookSend(d.id));
+    if (imageStyleOn(state.config)) files.push(await headlineImageFile(article, used[0] ? await imageFromB64(used[0].b64) : null));
+  }
+  else if (d.sent && d.sent.facebook) Object.assign(article, facebookFields(d.sent));
+  return { article, files };
+}
+// Publishes one draft or several: one save to the website (stories, photos, share pages, feeds,
+// sitemap) and one to clear the drafts away. Returns "" or, if the stories went up but the
+// drafts could not be cleared, a sentence saying so.
+async function publishDrafts(drafts) {
+  if (!imprintOk(state.config.data.imprint)) throw new Error("Publishing is off until the imprint is added in Settings.");
+  const tx = await readStories();
+  let articles = tx.data.articles;
+  const files = [];
+  // Worked through from the bottom of the list up, so the story at the top ends up newest.
+  for (const [i, d] of drafts.slice().reverse().entries()) {
+    if (drafts.length > 1) setStatus(`Getting story ${i + 1} of ${drafts.length} ready…`);
+    const made = await storyFromDraft(d, articles);
+    files.push(...made.files);
+    articles = [made.article, ...articles.filter((a) => a.id !== d.id)];
+  }
+  setStatus("Publishing…");
+  await saveSite(tx, articles, drafts.length === 1 ? `Publish: ${drafts[0].headline}` : `Publish ${drafts.length} stories`,
+    { touched: drafts.map((d) => d.id), files, imprint: state.config.data.imprint });
+  const ids = new Set(drafts.map((d) => d.id));
+  try {
+    const gone = [];
+    for (const d of drafts) gone.push({ path: d._path, remove: true }, ...(await removalsIn(conn.engine, `data/drafts/${d.id}`)));
+    await commitFiles(conn.engine, drafts.length === 1 ? `Published draft ${drafts[0].id}` : `Published ${drafts.length} drafts`, gone);
+    state.drafts = state.drafts.filter((x) => !ids.has(x.id));
+    return "";
+  } catch (e) {
+    return ` But ${drafts.length === 1 ? "its draft" : "the drafts"} could not be cleared away (${e.message}). Reload this page, then reject ${drafts.length === 1 ? "it" : "them"} by hand.`;
+  }
+}
+// The ready stories, published together. Facebook posts them a few minutes apart.
+async function publishReady() {
+  const ready = state.drafts.filter((d) => d.ready);
+  if (!ready.length || !leaveEdits()) return;
+  if (!confirm(`Publish these ${plural(ready.length, "story", "stories")} to the website now?\n\n${ready.map((d) => "• " + d.headline + (d.postSocial ? "  (also to Facebook, X and Instagram)" : "")).join("\n")}`)) return;
+  try {
+    const after = draftAfter(ready.map((d) => d.id));
+    const cleared = await publishDrafts(ready);
+    state.selected = after;
+    redraw();
+    setStatus(`${plural(ready.length, "story", "stories")} published. They will show on the website within a few minutes.` + cleared, cleared ? "err" : "ok");
+  } catch (e) { setStatus(e.message, "err"); }
+}
+// A small picture of a draft's lead photo for the list of drafts. Draft photos are in the private
+// repository, so they are fetched with the key and kept, to be read only once.
+const thumbs = new Map();
+function draftThumb(d) {
+  const im = (d.images || []).find((i) => i && i.use !== false && (i.b64 || i.file));
+  if (!im) return el("span", { class: "item-thumb none" });
+  const img = el("img", { class: "item-thumb", alt: "" });
+  const show = (b) => { img.src = "data:image/jpeg;base64," + b; };
+  if (im.b64) { show(im.b64); return img; }
+  if (!thumbs.has(im.file)) thumbs.set(im.file, readRawB64(conn.engine, im.file));
+  thumbs.get(im.file).then((b) => { im.b64 = b; show(b); }).catch(() => { thumbs.delete(im.file); });
+  return img;
+}
+// v4: a look at a story before it is saved: roughly as the website will show it, and the posts
+// that would go to Facebook, X and Instagram. pics: the photos in use, lead first, each with a url.
+async function showPreview(a, pics) {
+  const caption = (p) => [p.caption, p.credit ? "Photo: " + p.credit : ""].filter(Boolean).join(" ");
+  const figure = (p) => el("figure", {}, el("img", { src: p.url, alt: p.alt || "" }), caption(p) ? el("figcaption", { text: caption(p) }) : null);
+  // Extra photos are spread through the story, as on the website.
+  const extra = pics.slice(1), after = {};
+  extra.forEach((p, k) => {
+    const at = Math.min(Math.max(Math.round((k + 1) * a.body.length / (extra.length + 1)) - 1, 0), Math.max(a.body.length - 1, 0));
+    (after[at] = after[at] || []).push(p);
+  });
+  const based = a.sourceTitle || a.sourceUrl
+    ? `Based on ${a.sourceName || "a Swansea Council press release"}${a.sourceTitle ? ": " + a.sourceTitle : ""}${/[.!?]$/.test(a.sourceTitle || "") ? "" : "."}` : "";
+  const web = el("div", { class: "pv-web" },
+    el("p", { class: "pv-date", text: new Date(a.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) }),
+    el("h2", { text: a.headline }),
+    pics[0] ? figure(pics[0]) : el("div", { class: "pv-nophoto", text: "Swansea Labour" }),
+    a.body.flatMap((p, i) => [el("p", { text: p }), ...(after[i] || []).map(figure)]),
+    (a.wards || []).length ? el("p", { class: "pv-small", text: "Wards: " + a.wards.join(", ") }) : null,
+    based ? el("p", { class: "pv-small", text: based }) : null,
+    el("p", { class: "pv-small", text: imprintLine(state.config) }));
+  const newStyle = imageStyleOn(state.config);
+  let lead = null;
+  if (newStyle) {
+    try { if (pics[0]) { lead = new Image(); if (!pics[0].url.startsWith("data:")) lead.crossOrigin = "anonymous"; lead.src = pics[0].url; await lead.decode(); } } catch { lead = null; }
+  }
+  // The picture the post carries: the headline image, or the lead photo in the plain style. It
+  // is shown under both Facebook and Instagram, so each gets its own copy.
+  const picture = async () => {
+    if (!newStyle) return pics[0] ? el("img", { src: pics[0].url, alt: "" }) : null;
+    const canvas = el("canvas", {});
+    try { await drawHeadlineImage(canvas, a, lead, "portrait"); return canvas; }
+    catch { return el("p", { class: "hint", text: "The headline image could not be drawn here." }); }
+  };
+  const fbPicture = await picture(), igPicture = await picture();
+  // A story sent with a headline image carries the imprint on the image, not in the caption.
+  const igText = instagramTextOf(newStyle ? { ...a, socialImage: "preview" } : a, state.config);
+  const link = pageUrlOf(state.config) + "?article=" + encodeURIComponent(a.id);
+  const social = el("div", { class: "pv-social" },
+    el("h3", { text: "Facebook post" }),
+    el("div", { class: "pv-post" },
+      el("p", { class: "pv-text", text: newStyle ? facebookImageTextOf(a, state.config) : facebookTextOf(a, state.config) }),
+      fbPicture,
+      newStyle ? null : el("div", { class: "pv-link" }, el("span", { text: "NEWS.SWANSEALABOUR.ORG" }), el("strong", { text: a.headline }), el("span", { text: a.summary }))),
+    newStyle ? el("p", { class: "hint", text: "First comment, added automatically: Read the full story: " + link }) : null,
+    el("h3", { text: "X post" }),
+    el("div", { class: "pv-post" }, el("p", { class: "pv-text", text: xTextOf(a, state.config) })),
+    el("h3", { text: "Instagram post" }),
+    el("div", { class: "pv-post" },
+      igPicture || el("p", { class: "pv-text pv-none", text: "Instagram needs a picture and this story has no photo, so it would not be posted there." }),
+      el("p", { class: "pv-text", text: igText })),
+    el("p", { class: "hint", text: `Caption: ${igText.length.toLocaleString("en-GB")} of Instagram's ${INSTAGRAM_LIMIT.toLocaleString("en-GB")} characters. Links in a caption can't be clicked, so it says where the full story is.` }),
+    el("p", { class: "hint", text: "These only go out if the story is sent to Facebook, X and Instagram." }));
+  const dlg = el("dialog", { class: "preview", "aria-label": "Preview of the story" },
+    el("div", { class: "pv-bar" }, el("strong", { text: "Preview" }),
+      el("span", { class: "hint", text: "Nothing has been saved. The website's own fonts and spacing differ a little." }),
+      el("button", { class: "secondary", type: "button", onclick: () => dlg.close() }, "Close preview")),
+    el("div", { class: "pv-cols" }, el("div", {}, el("h3", { text: "On the website" }), web), social));
+  dlg.addEventListener("close", () => dlg.remove());
+  document.body.append(dlg);
+  dlg.showModal();
+}
+
 // ---- Drafts ----
 function renderDrafts() {
   const root = $("#tab-drafts"); root.innerHTML = "";
@@ -842,13 +1098,20 @@ function renderDrafts() {
   if (!state.selected || !state.drafts.find((d) => d.id === state.selected)) state.selected = state.drafts[0].id;
   const list = el("div", { class: "list" }, state.drafts.map((d) =>
     el("button", { class: "item", "aria-current": String(d.id === state.selected), onclick: () => { if (d.id === state.selected || !leaveEdits()) return; state.selected = d.id; renderDrafts(); } },
-      el("span", { class: "item-title", text: d.headline || d.sourceFile }),
-      el("span", { class: "item-meta" },
-        d.status === "needs-attention" ? el("span", { class: "badge warn", text: "Needs attention" }) : null,
-        d.editedAt ? el("span", { class: "badge", text: "Edited" }) : null,
-        el("span", { text: [(d.images || []).length ? plural(d.images.length, "photo") : "", d.sourceFile || "", d.createdAt ? shortDateTime(d.createdAt) : ""].filter(Boolean).join(" · ") })))));
+      draftThumb(d),
+      el("span", { class: "item-text" },
+        el("span", { class: "item-title", text: d.headline || d.sourceFile }),
+        el("span", { class: "item-meta" },
+          d.ready ? el("span", { class: "badge ready", text: "Ready" }) : null,
+          d.status === "needs-attention" ? el("span", { class: "badge warn", text: "Needs attention" }) : null,
+          d.editedAt && !d.ready ? el("span", { class: "badge", text: "Edited" }) : null,
+          el("span", { text: [(d.images || []).length ? plural(d.images.length, "photo") : "", d.sourceFile || "", d.createdAt ? shortDateTime(d.createdAt) : ""].filter(Boolean).join(" · ") }))))));
+  const ready = state.drafts.filter((d) => d.ready);
+  const publishAll = ready.length ? el("button", { class: "primary rail-btn", onclick: async (e) => { const b = e.currentTarget; b.disabled = true; await publishReady(); b.disabled = false; } },
+    `Publish ${plural(ready.length, "ready story", "ready stories")}`) : null;
+  const refresh = el("button", { class: "secondary rail-btn", onclick: async () => { if (!leaveEdits()) return; try { await loadAll(); } catch (e) { setStatus(e.message, "err"); } } }, "Check for new drafts");
   root.append(el("div", { class: "layout" },
-    el("aside", { class: "rail" }, el("h2", { class: "rail-title" }, "Waiting", el("span", { class: "count hot", text: String(state.drafts.length) })), list),
+    el("aside", { class: "rail" }, el("h2", { class: "rail-title" }, "Waiting", el("span", { class: "count hot", text: String(state.drafts.length) })), publishAll, list, refresh),
     storyEditor(state.drafts.find((d) => d.id === state.selected), "draft")));
 }
 
@@ -1019,7 +1282,7 @@ function storyEditor(d, mode) {
   const prevPublished = isDraft ? articles.find((a) => a.id === d.id) : null;
   const alreadySent = !!(prevPublished && prevPublished.facebook);
   const sentBefore = !alreadySent && d.sent && d.sent.facebook;
-  const facebookBox = el("input", { type: "checkbox", checked: alreadySent, disabled: alreadySent });
+  const facebookBox = el("input", { type: "checkbox", checked: alreadySent || !!d.postSocial, disabled: alreadySent });
   const facebook = el("label", { class: "tick" }, facebookBox, alreadySent
     ? "Already sent to the Swansea Labour Councillors Facebook page and X."
     : sentBefore
@@ -1058,7 +1321,10 @@ function storyEditor(d, mode) {
   };
 
   const mainBtn = el("button", { class: "primary", onclick: isDraft ? publish : saveEdit }, isDraft ? "Publish to website" : "Save changes");
-  const saveBtn = isDraft ? el("button", { class: "secondary", onclick: saveDraft }, "Save draft") : null;
+  const saveBtn = isDraft ? el("button", { class: "secondary", onclick: () => saveDraft(false) }, "Save draft") : null;
+  // v4: "ready" keeps the checked story in Drafts, to be published together with the others
+  const readyBtn = isDraft ? el("button", { class: "secondary", title: "Keeps it here, checked and ready, so several stories can be published together", onclick: () => saveDraft(true) }, d.ready ? "Save, still ready" : "Mark as ready") : null;
+  const previewBtn = el("button", { class: "secondary", type: "button", onclick: preview }, "Preview");
   // v2: says, beside the buttons, what is still needed before the main button will work
   const why = el("p", { class: "why", "aria-live": "polite" });
   let busy = false;
@@ -1075,6 +1341,8 @@ function storyEditor(d, mode) {
     const ticks = [...factChecks, ...(anyUsed ? [permission] : [])];
     mainBtn.disabled = busy || !imprintOk(state.config.data.imprint) || missingAlt || badQuote || ticks.some((l) => !l.firstChild.checked);
     if (saveBtn) saveBtn.disabled = busy;
+    if (readyBtn) readyBtn.disabled = mainBtn.disabled;
+    previewBtn.disabled = busy;
     why.textContent = busy || !mainBtn.disabled ? ""
       : !imprintOk(state.config.data.imprint) ? "Publishing is off until the imprint is added in Settings."
       : missingAlt ? "A photo you are using still needs a description."
@@ -1083,117 +1351,86 @@ function storyEditor(d, mode) {
   }
   const working = (on) => { busy = on; update(); };
 
+  // The draft as the form now has it: this is what "Save draft" writes. A photo added in this
+  // window has no file yet; it carries its bytes (b64) until it is saved.
+  function formDraft(extra = {}) {
+    const v = collect();
+    const ordered = photos.slice().sort((a, b) => Number(b.used() && b.lead()) - Number(a.used() && a.lead()));
+    const images = ordered.map((p) => ({ file: p.p.file || "", use: p.used(), ...p.value(), ...(p.p.b64 && { b64: p.p.b64 }) }));
+    const { _path, _sha, sourceTitle, sourceDate, facebookText, topic, ready, postSocial, ...rest } = d;
+    const custom = fbText.value.trim();
+    return {
+      ...rest,
+      headline: v.headline,
+      summary: v.summary,
+      body: v.body,
+      wards: v.wards,
+      ...(v.topic && { topic: v.topic }),
+      sourceName: v.sourceName,
+      source_title: v.sourceTitle,
+      source_date: v.sourceDate,
+      sourceUrl: v.sourceUrl,
+      images,
+      ward_quotes: wardQuotes.filter((q) => !q.removed()).map((q) => ({ ...q.value(), ...(q.ticked() && { agreed: true }) })).filter((q) => q.name || q.text),
+      ...(custom && custom !== autoText() && { facebookText: custom }),
+      ...(facebookBox.checked && !facebookBox.disabled && { postSocial: true }),
+      editedAt: new Date().toISOString(),
+      ...extra,
+      _path,
+    };
+  }
   async function publish() {
     working(true);
     try {
-      const images = [];
-      for (const [i, p] of usedPhotos().entries()) {
-        setStatus(`Uploading photo ${i + 1}…`);
-        const src = `images/${d.id}/${i + 1}.jpg`;
-        await writeB64(conn.site, src, await p.bytes(), `Photo for ${d.id}`);
-        images.push({ src, ...p.value() });
-      }
       setStatus("Publishing…");
-      const fresh = await readJson(conn.site, "articles.json") || { data: { imprint: "", articles: [] } };
-      const now = new Date().toISOString();
-      const previous = fresh.data.articles.find((a) => a.id === d.id);
-      const v = collect();
-      const article = {
-        id: d.id,
-        // A story put back into Drafts keeps the date it was first published.
-        date: previous ? previous.date : d.originalDate || now,
-        updated: now,
-        headline: v.headline,
-        summary: v.summary,
-        body: withQuotes(v.body),
-        images,
-        wards: v.wards,
-        ...(v.topic && { topic: v.topic }),
-        sourceName: v.sourceName,
-        sourceTitle: v.sourceTitle,
-        sourceDate: v.sourceDate,
-        sourceUrl: v.sourceUrl,
-      };
-      const customText = fbText.value.trim();
-      if (customText && customText !== autoFacebookText(article, state.config)) article.facebookText = customText;
-      if (previous && previous.facebook) Object.assign(article, facebookFields(previous), previous.socialImage && { socialImage: previous.socialImage });
-      else if (facebookBox.checked) {
-        Object.assign(article, newFacebookSend(d.id));
-        if (imageStyleOn(state.config)) {
-          setStatus("Making the headline image…");
-          const lead = usedPhotos()[0];
-          await addSocialImage(article, lead ? await imageFromB64(await lead.bytes()) : null);
-          setStatus("Publishing…");
-        }
-      }
-      else if (sentBefore) Object.assign(article, facebookFields(d.sent));
-      const list = [article, ...fresh.data.articles.filter((a) => a.id !== d.id)];
-      await writeSite({ imprint: state.config.data.imprint, articles: list }, fresh.sha, `Publish: ${article.headline}`);
-      await deleteFile(conn.engine, d._path, d._sha, `Published draft ${d.id}`);
-      await deleteFolder(conn.engine, `data/drafts/${d.id}`, `Published draft ${d.id}`);
+      const next = formDraft();
+      const after = draftAfter([d.id]);
+      const cleared = await publishDrafts([next]);
       state.dirty = false;
-      await loadAll();
-      setStatus("Published. It will show on the website within a few minutes.", "ok");
+      state.selected = after;
+      redraw();
+      setStatus("Published. It will show on the website within a few minutes." + cleared, cleared ? "err" : "ok");
     } catch (e) { setStatus(e.message, "err"); working(false); }
   }
   // Keeps the edits on the draft without publishing it: text, wards, photos and their
-  // descriptions, quote wording and which quotes are ticked.
-  async function saveDraft() {
+  // descriptions, quote wording and which quotes are ticked. With "ready" it is also marked as
+  // checked and waiting to be published with the others.
+  async function saveDraft(ready) {
     working(true);
     try {
       setStatus("Saving draft…");
-      const v = collect();
-      const ordered = photos.slice().sort((a, b) => Number(b.used() && b.lead()) - Number(a.used() && a.lead()));
-      const images = [];
-      for (const [i, p] of ordered.entries()) {
-        let file = p.p.file;
-        if (!file) {
-          file = `data/drafts/${d.id}/${Date.now().toString(36)}-${i}.jpg`;
-          await writeB64(conn.engine, file, await p.bytes(), `Photo for draft ${d.id}`);
-        }
-        images.push({ file, use: p.used(), ...p.value() });
-      }
-      const { _path, _sha, sourceTitle, sourceDate, facebookText, topic, ...rest } = d;
-      const custom = fbText.value.trim();
-      const next = {
-        ...rest,
-        headline: v.headline,
-        summary: v.summary,
-        body: v.body,
-        wards: v.wards,
-        ...(v.topic && { topic: v.topic }),
-        sourceName: v.sourceName,
-        source_title: v.sourceTitle,
-        source_date: v.sourceDate,
-        sourceUrl: v.sourceUrl,
-        images,
-        ward_quotes: wardQuotes.filter((q) => !q.removed()).map((q) => ({ ...q.value(), ...(q.ticked() && { agreed: true }) })).filter((q) => q.name || q.text),
-        ...(custom && custom !== autoText() && { facebookText: custom }),
-        editedAt: new Date().toISOString(),
-      };
-      await writeJson(conn.engine, _path, next, _sha, `Draft edited: ${v.headline}`);
+      const next = formDraft(ready ? { ready: new Date().toISOString() } : {});
+      const files = [];
+      next.images.forEach((im, i) => {
+        if (im.file) return;
+        im.file = `data/drafts/${d.id}/${Date.now().toString(36)}-${i}.jpg`;
+        files.push({ path: im.file, b64: im.b64 });
+      });
+      await commitFiles(conn.engine, `Draft edited: ${next.headline}`, [...files, { path: d._path, text: draftFile(next) }]);
+      const after = ready ? draftAfter([d.id], true) : d.id;
+      state.drafts = state.drafts.map((x) => (x.id === d.id ? next : x));
       state.dirty = false;
-      await loadAll();
-      setStatus("Draft saved. It is still waiting to be published.", "ok");
+      state.selected = after || d.id;
+      redraw();
+      setStatus(ready ? "Marked as ready. Publish the ready stories together with the button above the list." : "Draft saved. It is still waiting to be published.", "ok");
     } catch (e) { setStatus(e.message, "err"); working(false); }
   }
   // Saves changes to a story that is already on the website.
   async function saveEdit() {
     working(true);
     try {
-      const images = [];
+      setStatus("Saving…");
+      const files = [], images = [];
       for (const [i, p] of usedPhotos().entries()) {
         let src = p.p.src;
         if (!src) {
-          setStatus("Uploading photo…");
           src = `images/${d.id}/${Date.now().toString(36)}-${i}.jpg`;
-          await writeB64(conn.site, src, await p.bytes(), `Photo for ${d.id}`);
+          files.push({ path: src, b64: await p.bytes() });
         }
         images.push({ src, ...p.value() });
       }
-      setStatus("Saving…");
-      const fresh = await readJson(conn.site, "articles.json");
-      const previous = fresh && fresh.data.articles.find((a) => a.id === d.id);
+      const tx = await readStories();
+      const previous = tx.data.articles.find((a) => a.id === d.id);
       if (!previous) throw new Error("This story is no longer on the website, so the changes were not saved.");
       const v = collect();
       const { image, imageAlt, topic, ...rest } = previous;
@@ -1211,17 +1448,12 @@ function storyEditor(d, mode) {
         sourceDate: v.sourceDate,
         sourceUrl: v.sourceUrl,
       };
-      fresh.data.articles = fresh.data.articles.map((x) => (x.id === d.id ? article : x));
-      await writeSite(fresh.data, fresh.sha, `Edit: ${article.headline}`);
-      // Photos taken off the story are removed from the website too.
-      const keep = new Set(images.map((i) => i.src));
-      const dir = await gh(conn.site, `images/${d.id}`);
-      for (const file of Array.isArray(dir) ? dir : []) {
-        if (file.type === "file" && !keep.has(file.path)) await deleteFile(conn.site, file.path, file.sha, `Photo no longer used by ${d.id}`);
-      }
+      // Photos taken off the story are removed from the website in the same save.
+      const unused = await removalsIn(conn.site, `images/${d.id}`, new Set(images.map((i) => i.src)));
+      await saveSite(tx, tx.data.articles.map((x) => (x.id === d.id ? article : x)), `Edit: ${article.headline}`, { touched: [d.id], files: [...files, ...unused] });
       state.dirty = false;
       state.editing = null;
-      await loadAll();
+      redraw();
       setStatus(previous.facebook
         ? "Saved. It will show on the website within a few minutes. This story has been sent to Facebook: if you changed the photo or headline, use \"Refresh Facebook preview\" so the post shows the change."
         : "Saved. It will show on the website within a few minutes.", "ok");
@@ -1229,13 +1461,34 @@ function storyEditor(d, mode) {
   }
   async function reject() {
     if (!confirm("Reject and delete this draft and its photos?")) return;
+    working(true);
     try {
-      await deleteFile(conn.engine, d._path, d._sha, `Rejected draft ${d.id}`);
-      await deleteFolder(conn.engine, `data/drafts/${d.id}`, `Rejected draft ${d.id}`);
+      setStatus("Rejecting…");
+      const after = draftAfter([d.id]);
+      await commitFiles(conn.engine, `Rejected draft ${d.id}`, [{ path: d._path, remove: true }, ...(await removalsIn(conn.engine, `data/drafts/${d.id}`))]);
+      state.drafts = state.drafts.filter((x) => x.id !== d.id);
       state.dirty = false;
-      await loadAll();
+      state.selected = after;
+      redraw();
       setStatus("Draft rejected.", "ok");
-    } catch (e) { setStatus(e.message, "err"); }
+    } catch (e) { setStatus(e.message, "err"); working(false); }
+  }
+  // v4: the story as it will look, before anything is saved.
+  async function preview() {
+    try {
+      setStatus("Making the preview…");
+      const v = collect();
+      const pics = [];
+      for (const p of usedPhotos()) pics.push({ url: p.p.src ? siteUrl(p.p.src) : "data:image/jpeg;base64," + await p.bytes(), ...p.value() });
+      const known = articles.find((a) => a.id === d.id) || {};
+      await showPreview({
+        id: d.id, date: known.date || d.originalDate || new Date().toISOString(),
+        headline: v.headline, summary: v.summary, body: withQuotes(v.body), wards: v.wards, topic: v.topic,
+        sourceName: v.sourceName, sourceTitle: v.sourceTitle, sourceUrl: v.sourceUrl,
+        facebookText: isDraft ? (fbEdited ? fbText.value.trim() : "") : known.facebookText || "",
+      }, pics);
+      setStatus("", "idle");
+    } catch (e) { setStatus("The preview could not be made: " + e.message, "err"); }
   }
 
   const quoted = d.people_quoted || [];
@@ -1249,7 +1502,8 @@ function storyEditor(d, mode) {
   const head = el("div", { class: "editor-head" },
     isDraft ? el("span", { class: "badge", text: d.sourceFile || "Draft" }) : [el("span", { class: "badge ink", text: "Published" }), el("span", { "data-live": d.id })],
     isDraft && d.status === "needs-attention" ? el("span", { class: "badge warn", text: "Needs attention" }) : null,
-    isDraft && d.createdAt ? el("span", { class: "hint", text: "Added " + shortDateTime(d.createdAt) }) : null,
+    isDraft && d.ready ? [el("span", { class: "badge ready", text: "Ready" }), el("span", { class: "hint", text: "Checked on " + shortDateTime(d.ready) + ". \"Save draft\" takes it back out of the ready group." })] : null,
+    isDraft && d.createdAt && !d.ready ? el("span", { class: "hint", text: "Added " + shortDateTime(d.createdAt) }) : null,
     isDraft ? null : el("a", { class: "hint", href: pageUrlOf(state.config) + "?article=" + encodeURIComponent(d.id), target: "_blank", rel: "noopener", text: "View it on the website ↗" }));
   const root = el("div", { class: "editor" },
     head,
@@ -1281,7 +1535,7 @@ function storyEditor(d, mode) {
       el("p", { class: "hint", text: "The summary plus a few hashtags: the story's wards, one topic, then the fixed tags from Settings. Edit it for different wording or tags; the photo, headline and link come from the share page. The X post is the headline, the link and the same hashtags." }),
       el("div", { class: "row-btns" }, fbReset)) : null,
     el("div", { class: "checks confirm" }, el("strong", { text: isDraft ? "Before publishing, confirm" : "Before saving, confirm" }), factChecks, permission),
-    el("div", { class: "actionbar" }, mainBtn, saveBtn,
+    el("div", { class: "actionbar" }, mainBtn, readyBtn, saveBtn, previewBtn,
       isDraft ? el("button", { class: "secondary danger", onclick: reject }, "Reject")
         : el("button", { class: "secondary", onclick: () => { if (!leaveEdits()) return; state.editing = null; renderPublished(); } }, "Cancel"),
       why));
@@ -1317,7 +1571,13 @@ function renderPublished() {
   }
   state.editing = null;
   const rebuild = el("button", { class: "secondary", onclick: async () => {
-    try { setStatus("Rebuilding…"); await writeSitemap(list); await writeSharePages(list); await writeFeed(list); setStatus("Sitemap, share pages and the Facebook, X and Instagram feeds rebuilt.", "ok"); } catch (e) { setStatus(e.message, "err"); }
+    try {
+      setStatus("Rebuilding…");
+      const tx = await readStories();
+      await saveSite(tx, tx.data.articles, "Rebuild sitemap, share pages and social feeds", { allShare: true });
+      redraw();
+      setStatus("Sitemap, share pages and the Facebook, X and Instagram feeds rebuilt.", "ok");
+    } catch (e) { setStatus(e.message, "err"); }
   } }, "Rebuild sitemap, share pages and social feeds");
   const upkeep = el("div", { class: "card" }, el("h3", { class: "card-title", text: "Housekeeping" }),
     el("p", { class: "hint", text: "Writes the sitemap, the share pages and the Facebook, X and Instagram feeds again from the published stories." }),
@@ -1375,14 +1635,13 @@ function facebookTextEditor(a) {
   async function save(text) {
     try {
       setStatus("Saving…");
-      const fresh = await readJson(conn.site, "articles.json");
-      fresh.data.articles = fresh.data.articles.map((x) => {
+      const tx = await readStories();
+      await saveSite(tx, tx.data.articles.map((x) => {
         if (x.id !== a.id) return x;
         const { facebookText, ...rest } = x;
         return text ? { ...rest, facebookText: text } : rest;
-      });
-      await writeSite(fresh.data, fresh.sha, `Facebook text: ${a.headline}`);
-      await loadAll();
+      }), `Facebook text: ${a.headline}`, { touched: [a.id] });
+      redraw();
       setStatus(text ? "Facebook text saved. It is used the next time this story is sent to Facebook." : "Facebook text reset to automatic.", "ok");
     } catch (e) { setStatus(e.message, "err"); }
   }
@@ -1408,20 +1667,22 @@ async function postToFacebook(a) {
     : `Facebook post:\n${facebookTextOf(a, state.config)}`;
   if (!confirm(`${question}\n\n${fbPreview}\n\nX post:\n${xTextOf(a, state.config)}\n\nInstagram: the ${newStyle ? "headline image" : "lead photo"}, with the headline and the story as the caption.`)) return;
   try {
-    let sent = { ...a, ...newFacebookSend(a.id) };
+    const sent = { ...a, ...newFacebookSend(a.id) };
     delete sent.socialImage; // a story sent again in the old style goes back to its plain photo
+    const files = [];
     if (newStyle) {
       setStatus("Making the headline image…");
-      await addSocialImage(sent, await loadLeadPhoto(a));
+      files.push(await headlineImageFile(sent, await loadLeadPhoto(a)));
     }
-    const fresh = await readJson(conn.site, "articles.json");
-    fresh.data.articles = fresh.data.articles.map((x) => {
+    setStatus("Sending…");
+    const tx = await readStories();
+    if (!tx.data.articles.some((x) => x.id === a.id)) throw new Error("This story is no longer on the website, so it was not sent.");
+    await saveSite(tx, tx.data.articles.map((x) => {
       if (x.id !== a.id) return x;
       const { socialImage, ...rest } = x;
       return { ...rest, facebook: sent.facebook, facebookGuid: sent.facebookGuid, ...(sent.socialImage && { socialImage: sent.socialImage }) };
-    });
-    await writeSite(fresh.data, fresh.sha, `Send to Facebook and X: ${a.headline}`);
-    await loadAll();
+    }), `Send to Facebook and X: ${a.headline}`, { touched: [a.id], files });
+    redraw();
     setStatus("Sent to the Facebook, X and Instagram feeds. Zapier will post it shortly.", "ok");
   } catch (e) { setStatus(e.message, "err"); }
 }
@@ -1453,12 +1714,13 @@ async function unpublish(a) {
   try {
     setStatus("Moving the story back to Drafts…");
     const now = new Date();
-    const images = [];
+    const images = [], photoFiles = [];
     for (const [i, im] of imagesOf(a).entries()) {
       if (/^(https?:)?\/\//.test(im.src)) continue;
       const file = `data/drafts/${a.id}/${i + 1}.jpg`;
-      await writeB64(conn.engine, file, await readRawB64(conn.site, im.src), `Photo for unpublished ${a.id}`);
-      images.push({ file, use: true, width: im.width, height: im.height, alt: im.alt || "", caption: im.caption || "", credit: im.credit || "" });
+      const b64 = await readRawB64(conn.site, im.src);
+      photoFiles.push({ path: file, b64 });
+      images.push({ file, use: true, width: im.width, height: im.height, alt: im.alt || "", caption: im.caption || "", credit: im.credit || "", b64 });
     }
     const draft = {
       id: a.id, status: "draft", createdAt: now.toISOString(), sourceFile: "Taken off the website",
@@ -1470,18 +1732,16 @@ async function unpublish(a) {
       ...(a.topic && { topic: a.topic }),
       ...(a.facebookText && { facebookText: a.facebookText }),
       ...(a.facebook && { sent: facebookFields(a) }),
+      _path: `data/drafts/${a.id}.json`,
     };
-    const path = `data/drafts/${a.id}.json`;
-    const existing = await gh(conn.engine, path);
-    await writeJson(conn.engine, path, draft, existing && existing.sha, `Unpublished: ${a.headline}`);
-    const fresh = await readJson(conn.site, "articles.json");
-    fresh.data.articles = fresh.data.articles.filter((x) => x.id !== a.id);
-    await writeSite(fresh.data, fresh.sha, `Unpublish: ${a.headline}`);
-    const share = await gh(conn.site, `share/${a.id}.html`);
-    if (share) await writeGenerated(conn.site, `share/${a.id}.html`, removedShareHtml(a.id, pageUrlOf(state.config)), share.sha, `Share page: story unpublished`);
-    await deleteFolder(conn.site, `images/${a.id}`, `Unpublished ${a.id}`);
-    await deleteFolder(conn.site, `social/${a.id}`, `Unpublished ${a.id}`);
-    await loadAll();
+    // The draft is saved first, so the story is never in neither place.
+    await commitFiles(conn.engine, `Unpublished: ${a.headline}`, [...photoFiles, { path: draft._path, text: draftFile(draft) }]);
+    const tx = await readStories();
+    const hadShare = !!(await gh(conn.site, `share/${a.id}.html`));
+    const gone = [...(await removalsIn(conn.site, `images/${a.id}`)), ...(await removalsIn(conn.site, `social/${a.id}`))];
+    await saveSite(tx, tx.data.articles.filter((x) => x.id !== a.id), `Unpublish: ${a.headline}`, { removed: hadShare ? [a.id] : [], files: gone });
+    state.drafts = [draft, ...state.drafts.filter((x) => x.id !== a.id)];
+    redraw();
     setStatus("Taken off the website and put back in Drafts.", "ok");
   } catch (e) { setStatus(e.message, "err"); }
 }
@@ -1606,16 +1866,15 @@ async function drawHeadlineImage(canvas, a, img, format) {
 // social/<story id>/, a folder nothing on the website reads. Each send gets its own file, so
 // Facebook and Instagram never pick up an older copy.
 const imageFromB64 = async (b64) => { const img = new Image(); img.src = "data:image/jpeg;base64," + b64; await img.decode(); return img; };
-async function addSocialImage(article, img) {
+async function headlineImageFile(article, img) {
   if (!imprintLine(state.config)) throw new Error("Add a real digital imprint in Settings first: it is printed on the headline image. Nothing was sent.");
   const canvas = document.createElement("canvas");
   await drawHeadlineImage(canvas, article, img, "portrait");
   const blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.9));
   if (!blob) throw new Error("The headline image could not be made, so nothing was sent. Try again.");
   const stamp = (article.facebookGuid || "").split("-").pop() || Date.now().toString(36);
-  const path = `social/${article.id}/${stamp}.jpg`;
-  await writeB64(conn.site, path, bytesToB64(await blob.arrayBuffer()), `Headline image for ${article.id}`);
-  article.socialImage = path;
+  article.socialImage = `social/${article.id}/${stamp}.jpg`;
+  return { path: article.socialImage, b64: bytesToB64(await blob.arrayBuffer()) };
 }
 
 async function socialImagePanel(a, holder) {
@@ -1927,9 +2186,9 @@ function renderSettings() {
       };
       await writeJson(conn.engine, "config.json", next, fresh.sha, "Update settings");
       state.config = { data: next, sha: undefined };
-      const site = await readJson(conn.site, "articles.json");
-      if (site && (site.data.imprint !== next.imprint || site.data.pageUrl !== next.pageUrl)) {
-        await writeSite({ ...site.data, imprint: next.imprint }, site.sha, "Update imprint and page address");
+      const tx = await readStories();
+      if (tx.data.imprint !== next.imprint || tx.data.pageUrl !== next.pageUrl) {
+        await saveSite(tx, tx.data.articles, "Update imprint and page address", { imprint: next.imprint, allShare: true });
       }
       await loadAll();
       setStatus("Settings saved.", "ok");

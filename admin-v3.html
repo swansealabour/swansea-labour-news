@@ -1,0 +1,1987 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>News desk | Swansea Labour</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23d40038'/%3E%3Cpath d='M9 23V9h3.2l7.1 9.2V9H22v14h-3.1L11.7 13.7V23z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+  /* The look of the tool (v2). Colours are the website's own: red, yellow, ink. No green. */
+  :root {
+    --red: #e4003b; --red-text: #d40038; --red-dark: #b8002f; --yellow: #fbe70d;
+    --bg: #f6f4f1; --panel: #ffffff; --field: #ffffff; --soft: #faf9f7;
+    --text: #1c1c1c; --muted: #625d58; --line: #e3dfd9; --line-strong: #c9c3bb;
+    --warn-bg: #fff4dc; --warn: #6f4300; --warn-line: #efd7a3;
+    --err-bg: #fde8ed; --err: #a8002b; --err-line: #f5b8c6;
+    --note-bg: #1c1c1c; --note-text: #ffffff; --note-tick: #fbe70d;
+    --focus: #1c1c1c;
+    --shadow: 0 1px 2px rgba(28, 28, 28, .05), 0 6px 18px rgba(28, 28, 28, .05);
+    --radius: 12px;
+    --display: "Bebas Neue", "Arial Narrow", system-ui, sans-serif;
+    /* names the script already uses */
+    --accent: var(--red-text); --accent-text: #ffffff; --ok: var(--text);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #151413; --panel: #1f1e1c; --field: #171615; --soft: #1a1917;
+      --text: #f3f1ee; --muted: #aba59e; --line: #35322e; --line-strong: #55504a;
+      --warn-bg: #33260f; --warn: #ffd58a; --warn-line: #5c4620;
+      --err-bg: #3a1019; --err: #ff9db1; --err-line: #6b2233;
+      --note-bg: #f3f1ee; --note-text: #1c1c1c; --note-tick: #d40038;
+      --focus: #fbe70d; --shadow: none;
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--red-text); text-underline-offset: 2px; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) main a { color: #ff7d98; } }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--panel); color: var(--text); padding: 8px 12px; border-radius: 6px; z-index: 50; }
+  .skip:focus { left: 8px; }
+
+  /* Top band and tabs */
+  .top { background: var(--red-text); color: #fff; border-bottom: 4px solid var(--yellow); }
+  .top-in { max-width: 1180px; margin: 0 auto; padding: 14px 20px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; }
+  .brand { margin: 0; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; font: 400 32px/1 var(--display); letter-spacing: .02em; text-transform: uppercase; }
+  .brand span { color: var(--yellow); font-size: 26px; letter-spacing: .04em; }
+  .top-right { display: flex; align-items: center; gap: 16px; font-size: 14px; font-weight: 600; flex-wrap: wrap; }
+  .top-right a { color: #fff; }
+  .conn { display: inline-flex; align-items: center; gap: 7px; }
+  .conn::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, .5); }
+  .conn.on::before { background: var(--yellow); }
+  .conn:empty { display: none; }
+  /* "Live on the website": quiet when all is well, an amber badge while a story is on its way */
+  .live { color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .live::before { content: "✓ "; color: var(--red-text); font-weight: 800; }
+  [data-live]:empty { display: none; }
+  .version { border: 1px solid rgba(255, 255, 255, .6); border-radius: 999px; padding: 1px 10px; font-size: 12.5px; }
+  nav { position: sticky; top: 0; z-index: 20; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .nav-in { max-width: 1180px; margin: 0 auto; padding: 0 10px; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+  .nav-in::-webkit-scrollbar { display: none; }
+  nav button { appearance: none; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--muted); font: inherit; font-weight: 650; padding: 13px 12px 10px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; }
+  nav button:hover { color: var(--text); }
+  nav button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--red); }
+  .count { display: inline-block; min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--bg); color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1.5; text-align: center; }
+  .count:empty { display: none; }
+  .count.hot { background: var(--red-text); color: #fff; }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 16px 20px 90px; }
+  /* What the tool is doing, or has just done. Stays in view under the tabs while you scroll. */
+  .status { position: sticky; top: 47px; z-index: 15; margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); font-weight: 600; display: flex; gap: 10px; align-items: baseline; }
+  .status:empty { display: none; }
+  .status.idle { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); border: 0; white-space: nowrap; }
+  .status::before { content: "•"; color: var(--muted); font-weight: 800; }
+  .status.ok { background: var(--note-bg); color: var(--note-text); border-color: transparent; }
+  .status.ok::before { content: "✓"; color: var(--note-tick); }
+  .status.err { background: var(--err-bg); color: var(--err); border-color: var(--err-line); }
+  .status.err::before { content: "!"; color: var(--err); }
+  .status.ok, .status.err { cursor: pointer; }
+  .status.ok::after, .status.err::after { content: "×"; margin-left: auto; padding-left: 12px; font-weight: 400; opacity: .7; }
+
+  /* Cards and headings */
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px 20px; margin-top: 14px; box-shadow: var(--shadow); }
+  .card > :first-child { margin-top: 0; }
+  .card-title, .section-title, .rail-title { font: 400 23px/1.1 var(--display); letter-spacing: .03em; text-transform: uppercase; margin: 0 0 2px; display: flex; align-items: center; gap: 10px; }
+  .card-title::before, .section-title::before { content: ""; flex: none; width: 6px; height: 19px; background: var(--red); border-radius: 2px; }
+  .section-title { font-size: 27px; margin: 30px 0 0; }
+  .card h3:not(.card-title) { margin: 0 0 6px; font-size: 15px; }
+  .card .card, .card .photo { box-shadow: none; background: var(--soft); }
+  .banner { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line); padding: 12px 16px; border-radius: var(--radius); margin: 0 0 14px; font-weight: 600; }
+  .empty { background: var(--panel); border: 1px dashed var(--line-strong); border-radius: var(--radius); padding: 28px 22px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  .empty strong { color: var(--text); font: 400 24px/1.1 var(--display); letter-spacing: .03em; text-transform: uppercase; }
+  .badge { display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; line-height: 1.5; padding: 1px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+  .badge.warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-line); }
+  .badge.ink { background: var(--note-bg); color: var(--note-text); border-color: transparent; }
+
+  /* Drafts: the waiting list beside the story */
+  .layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 22px; align-items: start; }
+  .rail { position: sticky; top: 62px; max-height: calc(100vh - 80px); overflow: auto; padding: 2px 2px 8px; }
+  main:has(.status:not(:empty):not(.idle)) .rail { top: 112px; max-height: calc(100vh - 130px); }
+  .rail-title { font-size: 21px; margin: 0 0 10px; }
+  .rail, .editor { min-width: 0; }
+  @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } .rail, main:has(.status:not(:empty):not(.idle)) .rail { position: static; max-height: none; } }
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .item { display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--panel); color: inherit; border-radius: 10px; padding: 12px 14px; font: inherit; cursor: pointer; }
+  .item:hover { border-color: var(--line-strong); }
+  .item[aria-current="true"] { border-color: var(--red); box-shadow: inset 4px 0 0 var(--red); }
+  .item-title { display: block; font-weight: 650; line-height: 1.35; }
+  .item-meta { display: flex; flex-wrap: wrap; gap: 5px 8px; align-items: center; margin-top: 7px; color: var(--muted); font-size: 12.5px; }
+  .editor > .card:first-of-type { margin-top: 10px; }
+  .editor-head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; min-height: 26px; }
+  .editor-head .hint { margin: 0; }
+
+  /* Forms */
+  label { display: block; font-weight: 650; margin: 16px 0 5px; }
+  input[type=text], input[type=password], input[type=url], input[type=search], textarea, select { width: 100%; padding: 9px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--field); color: var(--text); font: inherit; }
+  select { width: auto; max-width: 100%; }
+  input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+  input::placeholder, textarea::placeholder { color: var(--muted); opacity: .8; }
+  input[type=checkbox], input[type=radio] { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--red-text); }
+  textarea { min-height: 88px; resize: vertical; line-height: 1.5; display: block; }
+  textarea.body { min-height: 380px; }
+  input.headline-input { font-size: 19px; font-weight: 650; padding: 11px 12px; }
+  .hint { color: var(--muted); font-size: 13px; margin: 5px 0 0; }
+  .warn { color: var(--warn); }
+  .tick { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; margin: 12px 0 0; }
+  .tick input { margin-top: 2px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  @media (max-width: 640px) { .two { grid-template-columns: 1fr; } }
+
+  /* Buttons */
+  button { font: inherit; }
+  button.primary, button.secondary { padding: 10px 18px; border-radius: 8px; font-weight: 650; line-height: 1.2; cursor: pointer; }
+  button.primary { background: var(--red-text); color: #fff; border: 1px solid transparent; }
+  button.primary:hover:not(:disabled) { background: var(--red-dark); }
+  button.primary:disabled { opacity: .45; cursor: not-allowed; }
+  button.secondary { background: var(--panel); color: var(--text); border: 1px solid var(--line-strong); }
+  button.secondary:hover:not(:disabled) { border-color: var(--text); }
+  button.secondary:disabled { opacity: .5; cursor: not-allowed; }
+  button.danger { color: var(--err); }
+  button.danger:hover:not(:disabled) { border-color: var(--err); }
+  .btns { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 18px; }
+  .row-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .row-btns button, .story-actions button { padding: 6px 12px; font-size: 13.5px; }
+  /* The bar that keeps the main buttons in reach at the bottom of the screen */
+  .actionbar, .sticky { position: sticky; bottom: 0; z-index: 10; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; background: var(--panel); border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; box-shadow: 0 -6px 18px rgba(28, 28, 28, .08); padding: 12px 16px; margin-top: 16px; }
+  .actionbar .btns, .sticky .btns { margin: 0; }
+  .why { margin: 0 0 0 auto; color: var(--muted); font-size: 13.5px; font-weight: 600; }
+  .why:empty { display: none; }
+
+  /* Confirmations before publishing */
+  .checks { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line); border-radius: var(--radius); padding: 16px 20px; margin-top: 14px; }
+  .checks strong { display: block; font: 400 23px/1.1 var(--display); letter-spacing: .03em; text-transform: uppercase; margin-bottom: 4px; }
+  .checks label { font-weight: 500; display: flex; gap: 10px; align-items: flex-start; margin: 10px 0 0; }
+  .checks input { margin-top: 2px; }
+
+  /* Photos */
+  .photo { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-top: 12px; }
+  .photo .thumb { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 8px; background: var(--line); display: block; }
+  .photo label { margin-top: 10px; }
+  .photo label:first-child { margin-top: 0; }
+  .photo .row { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 12px; }
+  .photo .row label { display: flex; gap: 8px; align-items: center; font-weight: 500; margin: 0; }
+  .photo.off { opacity: .55; }
+  @media (max-width: 640px) { .photo { grid-template-columns: 1fr; } }
+
+  /* Ward tick boxes */
+  .wardgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 6px; }
+  .wardgrid label { font-weight: 500; display: flex; gap: 8px; align-items: center; margin: 0; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); cursor: pointer; font-size: 14px; line-height: 1.3; }
+  .wardgrid label.labour { font-weight: 700; }
+  .wardgrid label:hover { border-color: var(--line-strong); }
+  .wardgrid label:has(input:checked) { background: var(--red-text); border-color: var(--red-text); color: #fff; }
+  .wardgrid input { width: 16px; height: 16px; accent-color: #1c1c1c; }
+
+  /* Tables (people quoted, the map list) */
+  .tablewrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); margin-top: 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  td, th { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+  tr:last-child td { border-bottom: 0; }
+  .tablewrap tr:hover td { background: var(--soft); }
+
+  /* Published stories */
+  .toolbar { display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
+  .toolbar input[type=search] { flex: 1 1 260px; max-width: 460px; }
+  .toolbar .hint { margin: 0; }
+  .stories { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .story { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 2px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px 12px 12px; box-shadow: var(--shadow); }
+  .story-thumb { grid-row: 1 / span 2; width: 120px; height: 82px; object-fit: cover; border-radius: 8px; background: var(--line); display: block; }
+  .story-thumb.none { display: grid; place-items: center; background: var(--red-text); color: #fff; font-size: 12px; font-weight: 700; }
+  .story-title { font-weight: 650; font-size: 16px; line-height: 1.35; color: var(--text); text-decoration: none; }
+  .story-title:hover { text-decoration: underline; }
+  .story-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin-top: 4px; color: var(--muted); font-size: 13px; }
+  .story-actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+  .story-actions .hint { margin: 0; }
+  .story-extra { grid-column: 1 / -1; }
+  .story-extra .card { margin-top: 12px; }
+  @media (max-width: 560px) { .story { grid-template-columns: 84px minmax(0, 1fr); } .story-thumb { width: 84px; height: 58px; grid-row: auto; } .story-actions { grid-column: 1 / -1; } }
+  .mini { width: 72px; height: 48px; object-fit: cover; border-radius: 4px; display: block; background: var(--line); }
+
+  /* Wards and the map */
+  .person { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 18px; }
+  .person .face { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; background: var(--line); display: block; }
+  @media (max-width: 560px) { .person { grid-template-columns: 1fr; } }
+  .results { list-style: none; padding: 0; margin: 6px 0 0; }
+  .results li button { text-align: left; width: 100%; background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 7px 11px; margin-top: 4px; color: inherit; font-size: 13.5px; cursor: pointer; }
+  .results li button:hover { border-color: var(--line-strong); }
+  .narrow { max-width: 760px; }
+  @media (max-width: 560px) { main { padding: 12px 12px 90px; } .top-in { padding: 12px 14px 10px; } .brand { font-size: 28px; } .brand span { font-size: 24px; } .card { padding: 14px 14px 16px; } }
+  /* Bebas Neue, the website's heading font (SIL Open Font License 1.1), built into this page so
+     nothing else has to be uploaded with it */
+  @font-face { font-family: "Bebas Neue"; font-style: normal; font-weight: 400; font-display: swap; src: url(data:font/woff2;base64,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) format("woff2"); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="top-in">
+    <h1 class="brand">Swansea Labour <span>News desk</span></h1>
+    <div class="top-right">
+      <a id="site-link" href="https://www.swansealabour.org/news" target="_blank" rel="noopener">View the website ↗</a>
+      <span id="conn" class="conn">Not connected</span>
+      <span id="site-state" class="conn" role="status"></span>
+      <span class="version">v3.1</span>
+    </div>
+  </div>
+</header>
+<nav aria-label="Sections">
+  <div class="nav-in" role="tablist">
+    <button role="tab" data-tab="drafts" aria-selected="true">Drafts <span class="count" id="count-drafts"></span></button>
+    <button role="tab" data-tab="published" aria-selected="false">Published <span class="count" id="count-published"></span></button>
+    <button role="tab" data-tab="wards" aria-selected="false">Wards</button>
+    <button role="tab" data-tab="map" aria-selected="false">Map <span class="count" id="count-map"></span></button>
+    <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
+    <button role="tab" data-tab="connect" aria-selected="false">Connect</button>
+  </div>
+</nav>
+<main id="main">
+  <p id="status" class="status" role="status"></p>
+  <section id="tab-drafts"></section>
+  <section id="tab-published" hidden></section>
+  <section id="tab-wards" hidden></section>
+  <section id="tab-map" hidden></section>
+  <section id="tab-settings" hidden></section>
+  <section id="tab-connect" hidden>
+    <div class="card narrow">
+      <h2 class="card-title">Connect to GitHub</h2>
+      <p>This page talks to your two GitHub repositories. These details are saved only in this browser. Use this page on your own computer only.</p>
+      <label for="c-owner">GitHub organisation or username that owns the repositories</label>
+      <input id="c-owner" type="text" autocomplete="off" placeholder="swansealabour">
+      <label for="c-engine">Private engine repository name</label>
+      <input id="c-engine" type="text" value="swansea-labour-news-engine" autocomplete="off">
+      <label for="c-site">Public site repository name</label>
+      <input id="c-site" type="text" value="swansea-labour-news" autocomplete="off">
+      <label for="c-token">GitHub access token</label>
+      <input id="c-token" type="password" autocomplete="off">
+      <p class="hint">A fine-grained token with Contents: read and write on just these two repositories.</p>
+      <div class="btns"><button class="primary" id="c-save">Save and connect</button></div>
+      <p class="hint" style="margin-top:18px">Something not working in this version? The previous version of this tool is kept at <a href="admin-v1.html">admin-v1.html</a>. It uses the same connection.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const store = {
+  get(k) { try { return localStorage.getItem("slnews." + k) || ""; } catch { return ""; } },
+  set(k, v) { try { localStorage.setItem("slnews." + k, v); } catch {} },
+};
+let conn = { owner: store.get("owner"), engine: store.get("engine"), site: store.get("site"), token: store.get("token") };
+let state = { drafts: [], published: null, config: null, selected: null };
+
+const DEFAULT_PAGE_URL = "https://www.swansealabour.org/news";
+// All 32 Swansea wards, including those without Labour councillors (same list as engine/scripts/prompt.mjs).
+const WARDS = ["Bishopston", "Bôn-y-maen", "Castle", "Clydach", "Cockett", "Cwmbwrla", "Dunvant & Killay",
+  "Fairwood", "Gorseinon & Penyrheol", "Gower", "Gowerton", "Landore", "Llangyfelach", "Llansamlet",
+  "Llwchwr", "Mayals", "Morriston", "Mumbles", "Mynyddbach", "Penclawdd", "Penderry", "Penllergaer",
+  "Pennard", "Pontarddulais", "Pontlliw & Tircoed", "Sketty", "St Thomas", "Townhill", "Uplands",
+  "Waterfront", "Waunarlwydd", "West Cross"];
+
+function setStatus(msg, kind = "") { const s = $("#status"); s.textContent = msg; s.className = "status " + kind; }
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "text") e.textContent = v;
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) if (kid != null) e.append(kid);
+  return e;
+}
+
+// ---- v2: how the page is laid out. None of this changes what is saved or published. ----
+// A titled white card: the building block of every form. (A div, not a section: showTab hides
+// every section inside main that isn't the chosen tab.)
+const card = (title, ...kids) => el("div", { class: "card" }, el("h3", { class: "card-title", text: title }), ...kids);
+const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+const shortDate = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const shortDateTime = (iso) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+// The little numbers on the tabs, and the "Connected" light in the top band.
+function setCounts() {
+  const show = (id, n) => { const e = $("#count-" + id); if (e) e.textContent = n ? String(n) : ""; };
+  show("drafts", state.drafts.length);
+  show("published", state.published ? state.published.data.articles.length : 0);
+  show("map", state.delivery ? (state.delivery.data.projects || []).length : 0);
+  $("#count-drafts").classList.toggle("hot", state.drafts.length > 0);
+}
+function setConn(on) { const c = $("#conn"); c.textContent = on ? "Connected" : "Not connected"; c.classList.toggle("on", on); }
+// A search box that hides the rows that don't match. rows: [{ el, text }].
+function searchBox(placeholder, rows, one, many) {
+  const input = el("input", { type: "search", placeholder, "aria-label": placeholder });
+  const shown = el("span", { class: "hint", role: "status" });
+  const filter = () => {
+    const q = input.value.trim().toLowerCase();
+    let n = 0;
+    for (const r of rows) { const on = !q || r.text.includes(q); r.el.hidden = !on; if (on) n++; }
+    shown.textContent = q ? `${n} of ${plural(rows.length, one, many)}` : plural(rows.length, one, many);
+  };
+  input.addEventListener("input", filter);
+  filter();
+  return { input, shown };
+}
+// Ties each label to the box straight after it, so clicking the label puts the cursor in the box
+// and screen readers read the label out.
+let labelSeq = 0;
+function linkLabels() {
+  for (const l of document.querySelectorAll("main label:not([for])")) {
+    const next = l.nextElementSibling;
+    if (l.querySelector("input, select, textarea") || !next || !/^(INPUT|TEXTAREA|SELECT)$/.test(next.tagName)) continue;
+    if (!next.id) next.id = "field-" + (++labelSeq);
+    l.htmlFor = next.id;
+  }
+}
+new MutationObserver(linkLabels).observe($("main"), { childList: true, subtree: true });
+// ---- v2: is each story live on the website yet? ----
+// The website rebuilds itself a few minutes after anything is saved here. It publishes its own
+// copy of the story list (data/articles.json) and a fingerprint of the data it was built from
+// (data/version.json). Comparing that copy with the list here says, story by story, whether the
+// website has caught up. This only reads: nothing is saved, and if the website can't be read
+// the markers simply don't appear.
+const web = { copy: null, version: "", timer: null, checks: 0 };
+// What the website shows of a story: everything except the Facebook fields, which it doesn't use.
+const liveSig = (a) => { const { facebook, facebookGuid, facebookText, socialImage, ...rest } = a; return JSON.stringify(rest); };
+const websiteFile = async (name) => {
+  const r = await fetch(new URL(`/data/${name}?t=${Date.now()}`, pageUrlOf(state.config)), { cache: "no-store" });
+  if (!r.ok) throw new Error("Website " + r.status);
+  return r.json();
+};
+// "live", "changed" (an older version is on the website), "coming" (not there yet), or "" (not known)
+function liveState(a) {
+  if (!web.copy) return "";
+  const there = web.copy.get(a.id);
+  return there === undefined ? "coming" : there === liveSig(a) ? "live" : "changed";
+}
+// Fills in every marker on the page, the line above the Published list and the light in the top
+// band. Returns how many stories the website still has to catch up on.
+function paintLive() {
+  const list = (state.published && state.published.data.articles) || [];
+  const byId = new Map(list.map((a) => [a.id, a]));
+  for (const m of document.querySelectorAll("[data-live]")) {
+    const a = byId.get(m.dataset.live);
+    const s = a ? liveState(a) : "";
+    m.textContent = s === "live" ? "Live on the website" : s === "changed" ? "Changes on their way to the website" : s === "coming" ? "On its way to the website" : "";
+    m.className = s === "live" ? "live" : "badge warn";
+  }
+  const waiting = web.copy ? list.filter((a) => liveState(a) !== "live").length : 0;
+  const leaving = web.copy ? [...web.copy.keys()].filter((id) => !byId.has(id)).length : 0;
+  const top = $("#site-state");
+  top.textContent = !web.copy ? "" : waiting + leaving ? "Website catching up" : "Website up to date";
+  top.classList.toggle("on", !!web.copy && !(waiting + leaving));
+  const note = $("#live-note");
+  if (note) {
+    note.textContent = !web.copy ? "" : !(waiting + leaving) ? "Every story here is live on the website."
+      : [waiting ? `${plural(waiting, "story is", "stories are")} on the way to the website` : "",
+         leaving ? `${plural(leaving, "story", "stories")} taken down here ${leaving === 1 ? "is" : "are"} still on the website` : ""].filter(Boolean).join(", and ")
+        + ". It rebuilds itself, usually within ten minutes.";
+  }
+  return waiting + leaving;
+}
+// Reads the website's copy. While anything is still on its way it looks again every half minute
+// (for up to half an hour), reading the small fingerprint first and the full list only when the
+// fingerprint has changed.
+async function checkWebsite(full = true) {
+  clearTimeout(web.timer);
+  if (full) web.checks = 0;
+  try {
+    const v = await websiteFile("version.json").catch(() => null);
+    const version = (v && v.version) || "";
+    if (full || !web.copy || !version || version !== web.version) {
+      const data = await websiteFile("articles.json");
+      web.copy = new Map((data.articles || []).map((a) => [a.id, liveSig(a)]));
+      web.version = version;
+    }
+  } catch { web.copy = null; }
+  const pending = paintLive();
+  if (web.copy && pending && web.checks++ < 60) web.timer = setTimeout(() => checkWebsite(false), 30000);
+}
+
+// A finished or failed message stays under the tabs until the next action. Clicking it puts it away.
+$("#status").addEventListener("click", () => { if (/\b(ok|err)\b/.test($("#status").className)) $("#status").className = "status idle"; });
+
+// An imprint only counts once it has been filled in with real details.
+function imprintOk(text) {
+  const t = (text || "").trim();
+  if (t.length < 20) return false;
+  if (/\bXX|\[name\]|\[address\]/i.test(t)) return false;
+  return /promoted by/i.test(t);
+}
+function pageUrlOf(config) {
+  return ((config && config.data.pageUrl) || DEFAULT_PAGE_URL).replace(/\/+$/, "");
+}
+// The public site repository is served at its custom domain, not github.io. GitHub forwards
+// github.io addresses there over plain http, which secure pages refuse to load.
+const SITE_ORIGIN = "https://news.swansealabour.org/";
+function siteUrl(path) {
+  return /^(https?:)?\/\//.test(path) ? path : SITE_ORIGIN + path;
+}
+// Photos on a published article. Understands the older single "image" field too.
+function imagesOf(a) {
+  const list = (a.images || []).filter((i) => i && i.src);
+  if (!list.length && a.image) list.push({ src: a.image, alt: a.imageAlt || "", caption: "", credit: "" });
+  return list;
+}
+
+// ---- Facebook post text ----
+// Zapier posts each feed item's description as the Facebook post text. By default that is the
+// summary plus five hashtags: the fixed tags from Settings (three by default), the story's first
+// ward, then one topic tag (two for a city-wide story, which has no ward tag). An article's
+// own "facebookText" (edited on the review page) replaces the automatic text entirely.
+const DEFAULT_FACEBOOK_TAGS = "#Swansea #SwanseaLabour #BuildingABetterSwansea";
+const WARD_TAGS = {
+  "Bôn-y-maen": ["Bonymaen"], "Dunvant & Killay": ["Killay", "Dunvant"], "Gorseinon & Penyrheol": ["Gorseinon", "Penyrheol"],
+  "Pontlliw & Tircoed": ["Pontlliw", "Tircoed"], "St Thomas": ["StThomas"], "West Cross": ["WestCross"],
+};
+// First match wins, so the specific patterns come before the general ones.
+const TOPIC_TAGS = [
+  [/\bflood|storm drain|drainage/i, "Flooding"],
+  [/\bvapes?\b|counterfeit|trading standards|illegal (tobacco|cigarettes)/i, "TradingStandards"],
+  [/cost of living|winter support|pension credit|free school meals|warm (hub|space)|fuel|hardship/i, "CostOfLiving"],
+  [/christmas|festive|xmas/i, "Christmas"],
+  [/half[- ]term|bonfire|fireworks|festival|family fun|free events|what's on/i, "WhatsOn"],
+  [/pothole|resurfac|\broads? (repair|programme|resurfac)|carriageway|road (works|closure|repair)|resurfacing/i, "Roads"],
+  [/\bschools?\b|pupils?|estyn|learners|classrooms?/i, "Schools"],
+  [/council homes|\bhomes\b|housing|apartments|tenants?/i, "Housing"],
+  [/have your say|consultation|survey|your views|shape the future/i, "HaveYourSay"],
+  [/bascule|bridge restoration|heritage|historic|listed building|restor(e|ed|ation)/i, "Heritage"],
+  [/recycl|\bbins?\b|litter|fly-?tipping|\bleaf\b|leaves|cleansing|street clean/i, "CleanerSwansea"],
+  [/play (area|park|ground)|playground|\bparks?\b|skate/i, "Parks"],
+  [/e-bike|cycl|active travel|walking route|footpath|footway/i, "ActiveTravel"],
+  [/\blibrar/i, "Libraries"],
+  [/\bbus(es)?\b/i, "Buses"],
+  [/city centre|high street|oxford street|castle square|kingsway|wind street/i, "CityCentre"],
+  [/beach|seafront|\bbay\b|coast|promenade|foreshore/i, "SwanseaBay"],
+  [/anti-?social|cctv|police|safer|crime/i, "CommunitySafety"],
+  [/\bscam|fraud/i, "ScamAware"],
+  [/\broads?\b|junction|traffic/i, "Roads"],
+  [/business|jobs|investment|regenerat|development/i, "Regeneration"],
+  [/one stop shop|y storfa|support|advice/i, "CommunitySupport"],
+];
+function wardTags(wards) {
+  const list = (wards || []).length > 3 ? [] : wards || []; // four or more wards is really a city-wide story
+  const out = [];
+  for (const w of list) for (const t of WARD_TAGS[w] || [w.replace(/[^A-Za-z]/g, "")]) if (t && !out.includes(t)) out.push(t);
+  return out.slice(0, 2);
+}
+const cleanTag = (t) => String(t || "").replace(/^#+/, "").replace(/[^\p{L}\p{N}_]/gu, "");
+// A story's own topics: up to two words, typed on the review page or chosen by the daily task.
+function ownTopics(t) {
+  return String(t || "").split(/[\s,]+/).map(cleanTag).filter(Boolean).slice(0, 2);
+}
+// The topics the keywords suggest (up to two), used to fill any a story doesn't have of its own.
+function guessTopics(a) {
+  const text = `${a.headline || ""} ${a.summary || ""}`, out = [];
+  for (const [re, tag] of TOPIC_TAGS) if (re.test(text) && !out.includes(tag)) out.push(tag);
+  return out.slice(0, 2);
+}
+const guessTopic = (a) => guessTopics(a).join(" ");
+function hashtagsFor(a, fixed) {
+  const tags = [];
+  const add = (t) => {
+    const clean = cleanTag(t);
+    if (!clean || tags.some((x) => x.toLowerCase() === clean.toLowerCase())) return false;
+    tags.push(clean); return true;
+  };
+  for (const t of (fixed == null ? DEFAULT_FACEBOOK_TAGS : fixed).split(/\s+/)) add(t);
+  const place = add(wardTags(a.wards)[0]);
+  // One topic after a ward tag; a city-wide story has no ward, so it gets two topics instead.
+  // A story's own topics beat the keyword guesses. Guesses are only used when it has none: a
+  // guessed second tag beside a chosen one is too often wrong ("Dyfatty Junction" is not Roads).
+  const own = ownTopics(a.topic);
+  let topics = 0;
+  for (const t of own.length ? own : guessTopics(a)) { if (topics < (place ? 1 : 2) && add(t)) topics++; }
+  return tags.map((t) => "#" + t).join(" ");
+}
+function autoFacebookText(a, config) {
+  const tags = hashtagsFor(a, config && config.data ? config.data.facebookTags : undefined);
+  return [(a.summary || "").trim(), tags].filter(Boolean).join("\n\n");
+}
+// The digital imprint goes at the end of every Facebook and Instagram post: the post itself is
+// political material, so the imprint on the linked article does not cover it.
+function imprintLine(config) {
+  const imprint = ((config && config.data && config.data.imprint) || "").trim();
+  return imprintOk(imprint) ? imprint : "";
+}
+function withImprint(text, config) {
+  const imprint = imprintLine(config);
+  if (!imprint || text.includes(imprint)) return text;
+  return [text, imprint].filter(Boolean).join("\n\n");
+}
+function facebookBodyOf(a, config) {
+  return (a.facebookText || "").trim() || autoFacebookText(a, config);
+}
+function facebookTextOf(a, config) {
+  return withImprint(facebookBodyOf(a, config), config);
+}
+// ---- v3.0: headline image posts, with the article link in the first comment ----
+// Settings choose how a story is sent to Facebook and Instagram (config.socialStyle):
+//   "link"  (the default, as before v3.0): the lead photo, and Facebook's post links to the article.
+//   "image": a headline image made from the lead photo (see drawHeadlineImage). The Facebook post
+//            says the full story is in the comments, and the Zap adds the link as the first comment.
+// A story sent in the new style carries "socialImage" (the image's path in the site repository).
+// Stories without it keep the old style, so nothing already sent changes when the setting does.
+// The headline image is only ever used by feed.xml and instagram.xml: never by the website, the
+// article's photos or the share pages.
+const SOCIAL_MORE = "Full story in the comments 👇";
+const imageStyleOn = (config) => !!(config && config.data && config.data.socialStyle === "image");
+function facebookImageTextOf(a, config) {
+  const own = (a.facebookText || "").trim();
+  const parts = own
+    ? [own, own.includes("comments") ? "" : SOCIAL_MORE]
+    : [(a.summary || "").trim(), SOCIAL_MORE, hashtagsFor(a, config && config.data ? config.data.facebookTags : undefined)];
+  // v3.1 (Andrew, 29 November 2026): the imprint is printed on the headline image, so it is not
+  // repeated in the post text. Plain posts, which have no headline image, still end with it.
+  return parts.filter(Boolean).join("\n\n");
+}
+// What the Facebook feed carries for a story: the new wording if it was sent with a headline image.
+function facebookFeedTextOf(a, config) {
+  return a.socialImage ? facebookImageTextOf(a, config) : facebookTextOf(a, config);
+}
+// X post text: headline, link and the same hashtags, within X's 280 characters (X counts any
+// link as 23). Tags are dropped from the end until it fits. Buffer posts it as written.
+const X_LIMIT = 280, X_LINK_LENGTH = 23;
+function xTextOf(a, config) {
+  // X caches link previews by URL, so each send adds its own ?v= to fetch the current photo.
+  const version = (a.facebookGuid || "").split("-").pop();
+  const link = siteUrl(`share/${encodeURIComponent(a.id)}.html`) + (a.facebookGuid ? `?v=${version}` : "");
+  const tags = hashtagsFor(a, config && config.data ? config.data.facebookTags : undefined).split(" ").filter(Boolean);
+  let headline = (a.headline || "").trim();
+  const length = (t) => headline.length + 2 + X_LINK_LENGTH + (t.length ? 2 + t.join(" ").length : 0);
+  while (tags.length && length(tags) > X_LIMIT) tags.pop();
+  if (length(tags) > X_LIMIT) headline = headline.slice(0, X_LIMIT - 2 - X_LINK_LENGTH - 1).trimEnd() + "…";
+  return [headline, link, tags.join(" ")].filter(Boolean).join("\n\n");
+}
+// Instagram caption: headline, then as much of the story as fits in whole paragraphs, a line
+// saying where the full story is (links in captions can't be clicked), then the hashtags.
+// Instagram allows 2,200 characters; a story with no body falls back to its summary.
+const INSTAGRAM_LIMIT = 2200, INSTAGRAM_MORE = "Full story at swansealabour.org/news";
+function instagramTextOf(a, config) {
+  const tags = hashtagsFor(a, config && config.data ? config.data.facebookTags : undefined);
+  const head = (a.headline || "").trim();
+  const paras = (a.body || []).map((p) => String(p || "").trim()).filter(Boolean);
+  if (!paras.length && (a.summary || "").trim()) paras.push(a.summary.trim());
+  const imprint = a.socialImage ? "" : imprintLine(config);
+  const build = (n) => [head, ...paras.slice(0, n), INSTAGRAM_MORE, tags, imprint].filter(Boolean).join("\n\n");
+  let n = paras.length;
+  while (n > 1 && build(n).length > INSTAGRAM_LIMIT) n--;
+  const text = build(n);
+  if (text.length <= INSTAGRAM_LIMIT) return text;
+  // Even one paragraph is too long: shorten it to fit.
+  const room = INSTAGRAM_LIMIT - build(0).length - 3;
+  return [head, paras[0].slice(0, Math.max(0, room)).trimEnd() + "…", INSTAGRAM_MORE, tags, imprint].filter(Boolean).join("\n\n");
+}
+
+// ---- GitHub contents API ----
+const b64encode = (str) => {
+  const bytes = new TextEncoder().encode(str); let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+};
+const b64decode = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+const bytesToB64 = (buf) => {
+  const bytes = new Uint8Array(buf); let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+};
+
+const api = (repo, path) => `https://api.github.com/repos/${conn.owner}/${repo}/contents/${path}`;
+async function gh(repo, path, opts = {}) {
+  const res = await fetch(api(repo, path), {
+    ...opts,
+    headers: { Authorization: `Bearer ${conn.token}`, Accept: "application/vnd.github+json", ...(opts.headers || {}) },
+    cache: "no-store",
+  });
+  if (res.status === 404 && !opts.method) return null;
+  if (!res.ok) throw new Error(`GitHub ${res.status}: ${(await res.json().catch(() => ({}))).message || res.statusText}`);
+  return res.json();
+}
+// Raw file bytes as base64, any size (works for private repositories).
+async function readRawB64(repo, path) {
+  const res = await fetch(api(repo, path), {
+    headers: { Authorization: `Bearer ${conn.token}`, Accept: "application/vnd.github.raw" },
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`GitHub ${res.status} reading ${path}`);
+  return bytesToB64(await res.arrayBuffer());
+}
+async function readJson(repo, path) {
+  const f = await gh(repo, path);
+  if (!f) return null;
+  // GitHub leaves "content" empty for files over 1 MB, so those are fetched as raw bytes.
+  const text = b64decode(f.content || await readRawB64(repo, path));
+  return { data: JSON.parse(text), sha: f.sha };
+}
+const put = (repo, path, content, sha, message) =>
+  gh(repo, path, { method: "PUT", body: JSON.stringify({ message, content, ...(sha && { sha }) }) });
+const writeJson = (repo, path, data, sha, message) => put(repo, path, b64encode(JSON.stringify(data, null, 2) + "\n"), sha, message);
+const writeText = (repo, path, text, sha, message) => put(repo, path, b64encode(text), sha, message);
+// For files built from articles.json (sitemap, share pages, feed): GitHub sometimes rejects a
+// save made straight after another (409), so fetch the latest sha and try again.
+async function writeGenerated(repo, path, text, sha, message) {
+  for (let attempt = 1; ; attempt++) {
+    try { return await writeText(repo, path, text, sha, message); } catch (e) {
+      if (attempt >= 3 || !/GitHub (409|422)/.test(e.message)) throw e;
+      await new Promise((r) => setTimeout(r, 1500 * attempt));
+      const existing = await gh(repo, path);
+      if (existing && b64decode(existing.content) === text) return;
+      sha = existing && existing.sha;
+    }
+  }
+}
+async function writeB64(repo, path, b64, message) {
+  const existing = await gh(repo, path);
+  return put(repo, path, b64, existing && existing.sha, message);
+}
+const deleteFile = (repo, path, sha, message) =>
+  gh(repo, path, { method: "DELETE", body: JSON.stringify({ message, sha }) });
+async function deleteFolder(repo, path, message) {
+  const items = await gh(repo, path);
+  if (!Array.isArray(items)) return;
+  for (const f of items) if (f.type === "file") await deleteFile(repo, f.path, f.sha, message);
+}
+
+// Shrink a photo chosen on this computer to fit 1600 x 1600 and return base64 JPEG.
+// Re-drawing it on a canvas also removes location and camera details.
+async function resizePhoto(file) {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bmp.width * scale);
+  canvas.height = Math.round(bmp.height * scale);
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.9));
+  return { b64: bytesToB64(await blob.arrayBuffer()), width: canvas.width, height: canvas.height };
+}
+
+// ---- Sitemap: one entry per article on the website page that hosts the reel ----
+function sitemapXml(pageUrl, articles) {
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const rows = [`  <url><loc>${esc(pageUrl)}</loc></url>`];
+  for (const a of articles) {
+    const mod = (a.updated || a.date || "").slice(0, 10);
+    rows.push(`  <url><loc>${esc(pageUrl + "?article=" + encodeURIComponent(a.id))}</loc>${mod ? `<lastmod>${mod}</lastmod>` : ""}</url>`);
+  }
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows.join("\n")}\n</urlset>\n`;
+}
+async function writeSitemap(articles) {
+  const existing = await gh(conn.site, "sitemap.xml");
+  await writeGenerated(conn.site, "sitemap.xml", sitemapXml(pageUrlOf(state.config), articles), existing && existing.sha, "Update sitemap");
+}
+// ---- Share pages: share/<id>.html, one per article ----
+// Facebook, X and WhatsApp build link previews from raw HTML without running scripts, so the
+// news reel's own pages always preview as the plain News page. Each article gets a tiny static
+// page with its own title, summary and photo; it sends people straight on to the real article.
+// The picture a story with no photo is shared with: share-default.jpg, at the top level of the
+// site repository (Swansea Bay, credit Jack Wodehouse). Until v2 it was fetched from Squarespace,
+// which would have stopped working when that account closed.
+const DEFAULT_SHARE_IMAGE = { src: siteUrl("share-default.jpg"), width: 1500, height: 844, alt: "Swansea Bay" };
+function shareHtml(a, pageUrl) {
+  const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const shareUrl = siteUrl(`share/${encodeURIComponent(a.id)}.html`);
+  const articleUrl = `${pageUrl}?article=${encodeURIComponent(a.id)}`;
+  const img = imagesOf(a)[0];
+  const image = img ? { src: siteUrl(img.src), width: img.width, height: img.height, alt: img.alt } : DEFAULT_SHARE_IMAGE;
+  const title = `${a.headline} | Swansea Labour`;
+  return `<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(a.summary)}">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="${esc(articleUrl)}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Swansea Labour">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="${esc(a.headline)}">
+<meta property="og:description" content="${esc(a.summary)}">
+<meta property="og:url" content="${esc(shareUrl)}">
+<meta property="og:image" content="${esc(image.src)}">
+${image.width ? `<meta property="og:image:width" content="${image.width}">\n<meta property="og:image:height" content="${image.height}">\n` : ""}<meta property="og:image:alt" content="${esc(image.alt)}">
+<meta property="article:published_time" content="${esc(a.date)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(a.headline)}">
+<meta name="twitter:description" content="${esc(a.summary)}">
+<meta name="twitter:image" content="${esc(image.src)}">
+<meta name="twitter:image:alt" content="${esc(image.alt)}">
+<script>location.replace(${JSON.stringify(articleUrl)});<\/script>
+<style>body{font-family:system-ui,sans-serif;margin:3em auto;max-width:36em;padding:0 1em;line-height:1.5}a{color:#E4003B}</style>
+</head>
+<body>
+<p>Taking you to the story…</p>
+<p><a href="${esc(articleUrl)}">${esc(a.headline)}</a></p>
+</body>
+</html>
+`;
+}
+// Writes only the pages that are new or have changed, so most saves add no extra commits.
+async function writeSharePages(articles) {
+  const pageUrl = pageUrlOf(state.config);
+  const dir = (await gh(conn.site, "share")) || [];
+  const shas = new Map((Array.isArray(dir) ? dir : []).map((f) => [f.name, f.sha]));
+  for (const a of articles) {
+    const name = `${a.id}.html`;
+    const html = shareHtml(a, pageUrl);
+    const sha = shas.get(name);
+    if (sha) {
+      const f = await gh(conn.site, `share/${name}`);
+      if (f && b64decode(f.content) === html) continue;
+    }
+    await writeGenerated(conn.site, `share/${name}`, html, sha, `Share page: ${a.headline}`);
+  }
+}
+// ---- Social feeds: feed.xml (Facebook) and x.xml (X) list the articles ticked "Post to Facebook and X" ----
+// Zapier watches this feed and posts each new item to the Swansea Labour Councillors page.
+// An article's "facebook" field holds when it was sent; each item's link is its share page,
+// so Facebook shows the photo, headline and summary. The description is the post text (summary
+// plus hashtags, see facebookTextOf). Zapier skips guids it has seen, so each send gets its own
+// "facebookGuid" (older articles fall back to their id). x.xml lists the same stories with X-length
+// text (xTextOf) for a second Zap that sends them to Buffer, which posts them to X. instagram.xml
+// lists them with the story itself as the caption (instagramTextOf) for a third Zap, which
+// publishes the lead photo (the enclosure) to Instagram.
+function feedXml(pageUrl, articles, config, textOf = facebookFeedTextOf, about = "the Swansea Labour Councillors Facebook page", headlineImage = true) {
+  const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const items = articles.filter((a) => a.facebook)
+    .sort((a, b) => b.facebook.localeCompare(a.facebook))
+    .slice(0, 20)
+    .map((a) => {
+      const img = headlineImage && a.socialImage ? { src: a.socialImage } : imagesOf(a)[0];
+      return `  <item>
+    <title>${esc(a.headline)}</title>
+    <link>${esc(siteUrl(`share/${encodeURIComponent(a.id)}.html`))}</link>
+    <guid isPermaLink="false">${esc(a.facebookGuid || a.id)}</guid>
+    <description>${esc(textOf(a, config))}</description>
+    <pubDate>${new Date(a.facebook).toUTCString()}</pubDate>${img ? `\n    <enclosure url="${esc(siteUrl(img.src))}" type="image/jpeg" length="0"/>` : ""}
+  </item>`;
+    });
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<channel>
+  <title>Swansea Labour news</title>
+  <link>${esc(pageUrl)}</link>
+  <description>Stories from Swansea Labour, for ${esc(about)}</description>
+  <language>en-gb</language>
+${items.join("\n")}
+</channel>
+</rss>
+`;
+}
+async function writeFeed(articles) {
+  const pageUrl = pageUrlOf(state.config);
+  for (const [path, xml, message] of [
+    ["feed.xml", feedXml(pageUrl, articles, state.config), "Update Facebook feed"],
+    ["x.xml", feedXml(pageUrl, articles, state.config, xTextOf, "X", false), "Update X feed"],
+    ["instagram.xml", feedXml(pageUrl, articles, state.config, instagramTextOf, "Instagram"), "Update Instagram feed"],
+  ]) {
+    const existing = await gh(conn.site, path);
+    if (existing && b64decode(existing.content) === xml) continue;
+    await writeGenerated(conn.site, path, xml, existing && existing.sha, message);
+  }
+}
+async function writeSite(data, sha, message) {
+  const payload = { imprint: data.imprint, pageUrl: pageUrlOf(state.config), articles: data.articles };
+  await writeJson(conn.site, "articles.json", payload, sha, message);
+  await writeSharePages(payload.articles);
+  await writeFeed(payload.articles);
+  await writeSitemap(payload.articles);
+}
+
+// ---- Loading ----
+async function loadAll() {
+  setStatus("Loading…");
+  const [config, published, dir, wards, delivery] = await Promise.all([
+    readJson(conn.engine, "config.json"),
+    readJson(conn.site, "articles.json"),
+    gh(conn.engine, "data/drafts"),
+    readJson(conn.site, "wards.json"),
+    readJson(conn.site, "delivery.json"),
+  ]);
+  state.wards = wards || { data: { wards: [] }, sha: undefined };
+  state.delivery = delivery || { data: { projects: [] }, sha: undefined };
+  state.config = config || { data: {}, sha: undefined };
+  state.published = published || { data: { imprint: "", articles: [] }, sha: undefined };
+  const files = (dir || []).filter((f) => f.type === "file" && f.name.endsWith(".json"));
+  state.drafts = (await Promise.all(files.map(async (f) => {
+    const r = await readJson(conn.engine, f.path);
+    return r && { ...r.data, _path: f.path, _sha: r.sha };
+  }))).filter(Boolean).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+  // (kind "idle": read out to screen readers but not shown, as the tabs now carry the numbers)
+  setStatus(state.drafts.length ? `${plural(state.drafts.length, "draft")} waiting.` : "No drafts waiting.", "idle");
+  setCounts();
+  setConn(true);
+  $("#site-link").href = pageUrlOf(state.config);
+  // A story being edited is left alone, so unsaved changes aren't wiped by a refresh.
+  if (!state.dirty) { renderDrafts(); renderPublished(); }
+  renderWards(); renderMap(); renderSettings();
+  checkWebsite(); // v2: fills in the "live on the website" markers when the answer comes back
+}
+// Unsaved changes in the story editor: ask before leaving them behind.
+function leaveEdits() {
+  if (state.dirty && !confirm("You have changes that aren't saved. Leave without saving them?")) return false;
+  state.dirty = false;
+  return true;
+}
+window.addEventListener("beforeunload", (e) => { if (state.dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+// ---- Drafts ----
+function renderDrafts() {
+  const root = $("#tab-drafts"); root.innerHTML = "";
+  if (!imprintOk(state.config.data.imprint)) {
+    root.append(el("p", { class: "banner", text: "Publishing is switched off until you add a real digital imprint in Settings (legally required on political material). Placeholder text such as XX does not count." }));
+  }
+  if (!state.drafts.length) {
+    root.append(el("div", { class: "empty" }, el("strong", { text: "No drafts waiting" }), el("span", { text: "New ones from Facebook and swansea.gov.uk are added each morning at 7am." })));
+    return;
+  }
+  if (!state.selected || !state.drafts.find((d) => d.id === state.selected)) state.selected = state.drafts[0].id;
+  const list = el("div", { class: "list" }, state.drafts.map((d) =>
+    el("button", { class: "item", "aria-current": String(d.id === state.selected), onclick: () => { if (d.id === state.selected || !leaveEdits()) return; state.selected = d.id; renderDrafts(); } },
+      el("span", { class: "item-title", text: d.headline || d.sourceFile }),
+      el("span", { class: "item-meta" },
+        d.status === "needs-attention" ? el("span", { class: "badge warn", text: "Needs attention" }) : null,
+        d.editedAt ? el("span", { class: "badge", text: "Edited" }) : null,
+        el("span", { text: [(d.images || []).length ? plural(d.images.length, "photo") : "", d.sourceFile || "", d.createdAt ? shortDateTime(d.createdAt) : ""].filter(Boolean).join(" · ") })))));
+  root.append(el("div", { class: "layout" },
+    el("aside", { class: "rail" }, el("h2", { class: "rail-title" }, "Waiting", el("span", { class: "count hot", text: String(state.drafts.length) })), list),
+    storyEditor(state.drafts.find((d) => d.id === state.selected), "draft")));
+}
+
+// One photo in the story editor. It is a draft's file in the engine repo (p.file), a published
+// story's photo on the website (p.src), or a photo picked on this computer (p.b64 only).
+function photoCard(p, group, isLead, onChange) {
+  const thumb = el("img", { class: "thumb", alt: "" });
+  if (p.b64) thumb.src = "data:image/jpeg;base64," + p.b64;
+  else if (p.src) thumb.src = siteUrl(p.src);
+  else readRawB64(conn.engine, p.file).then((b) => { p.b64 = b; thumb.src = "data:image/jpeg;base64," + b; }).catch(() => { thumb.alt = "Preview unavailable"; });
+  const small = p.width && p.width < 600 ? `Small photo (${p.width} pixels wide): it may look soft, and Facebook will only show a small thumbnail.`
+    : p.width && p.width < 800 ? `Smallish photo (${p.width} pixels wide): it may look a little soft on large screens.` : "";
+  const f = {
+    alt: el("input", { type: "text", value: p.alt || "", placeholder: "What the photo shows, for screen-reader users", oninput: onChange }),
+    caption: el("input", { type: "text", value: p.caption || "", placeholder: "Optional caption shown under the photo" }),
+    credit: el("input", { type: "text", value: p.credit || "", placeholder: "Optional, e.g. Voi" }),
+    use: el("input", { type: "checkbox", checked: p.use !== false, onchange: () => { box.classList.toggle("off", !f.use.checked); onChange(); } }),
+    lead: el("input", { type: "radio", name: group, checked: isLead, onchange: onChange }),
+  };
+  const box = el("div", { class: "photo" + (p.use === false ? " off" : "") },
+    el("div", {}, thumb, el("p", { class: "hint", text: p.file ? "From the original post or press release" : p.src ? "On the website now" : "Added by you" }),
+      small ? el("p", { class: "hint warn", text: small }) : null),
+    el("div", {},
+      el("label", { text: "Description (required if used)" }), f.alt,
+      el("label", { text: "Caption" }), f.caption,
+      el("label", { text: "Photo credit" }), f.credit,
+      el("div", { class: "row" }, el("label", {}, f.use, "Use this photo"), el("label", {}, f.lead, "Lead photo"))));
+  return {
+    el: box,
+    p,
+    used: () => f.use.checked,
+    lead: () => f.lead.checked,
+    valid: () => !f.use.checked || f.alt.value.trim().length > 0,
+    value: () => ({ alt: f.alt.value.trim(), caption: f.caption.value.trim(), credit: f.credit.value.trim(), width: p.width, height: p.height }),
+    bytes: async () => p.b64 || (p.b64 = await readRawB64(conn.engine, p.file)),
+  };
+}
+
+// What the article page says the story is "Based on". Facebook drafts are labelled
+// "Facebook: <who>" by the daily task; everything else came from a council press release.
+function defaultSourceName(d) {
+  if (d.sourceName) return d.sourceName;
+  const fb = /^Facebook: (.+)$/.exec(d.sourceFile || "");
+  if (!fb) return "a Swansea Council press release";
+  const who = fb[1].replace(/\bRob Stewart\b/, "Cllr Rob Stewart");
+  if (/ and /.test(who)) return `Facebook posts by ${who}`;
+  return who === "Swansea Council" ? "a Swansea Council Facebook post" : `a Facebook post by ${who}`;
+}
+
+// Optional quotes from the story's local Labour councillors and Labour candidates (the ward's
+// "candidates" in wards.json). The daily task may suggest some (draft.ward_quotes); none goes
+// into the article unless its box is ticked.
+function labourCouncillors(taggedWards) {
+  const tagged = new Set(taggedWards.map((w) => w.toLowerCase()));
+  return ((state.wards && state.wards.data.wards) || [])
+    .flatMap((w) => [
+      ...(w.councillors || []).map((c) => ({ name: c.name, ward: w.name, candidate: false })),
+      ...(w.candidates || []).map((c) => ({ name: c.name, ward: w.name, candidate: true })),
+    ].map((p) => ({ ...p, local: tagged.has(w.name.toLowerCase()) })))
+    .sort((a, b) => Number(b.local) - Number(a.local) || a.ward.localeCompare(b.ward) || Number(a.candidate) - Number(b.candidate) || a.name.localeCompare(b.name));
+}
+function wardQuoteCard(q, people, onChange) {
+  let removed = false;
+  const same = (p) => p.name === q.name && p.ward === q.ward;
+  const options = [...(q.name && !people.some(same) ? [{ name: q.name, ward: q.ward, candidate: !!q.candidate }] : []), ...people];
+  const who = el("select", { onchange: onChange },
+    el("option", { value: "" }, "Choose a councillor or candidate…"),
+    options.map((p) => el("option", { value: `${p.name}|${p.ward}|${p.candidate ? 1 : 0}`, selected: same(p) },
+      `${p.name} (${p.ward}${p.candidate ? ", Labour candidate" : ""})`)));
+  const text = el("textarea", { oninput: onChange, placeholder: "Their words, without quotation marks" }, q.text || "");
+  const use = el("input", { type: "checkbox", checked: !!q.agreed, onchange: onChange });
+  const box = el("div", { class: "card" },
+    el("label", { text: "Councillor or candidate" }), who,
+    el("label", { text: "Quote" }), text,
+    el("label", { class: "tick" }, use, "Add this quote to the article (they have agreed the wording)"),
+    el("div", { class: "row-btns" }, el("button", { class: "secondary danger", type: "button", onclick: () => { removed = true; box.remove(); onChange(); } }, "Remove")));
+  return {
+    el: box,
+    removed: () => removed,
+    ticked: () => !removed && use.checked,
+    value: () => {
+      const [name = "", ward = "", candidate = "0"] = who.value.split("|");
+      return { name, ward, candidate: candidate === "1", text: text.value.trim().replace(/^["“]+|["”]+$/g, "").trim() };
+    },
+  };
+}
+// One paragraph per quote. A second councillor from the same ward is introduced as "Fellow";
+// candidates aren't councillors, so they get no "Cllr".
+function wardQuoteParagraphs(quotes) {
+  return quotes.map((q, i) => {
+    const after = i > 0 && quotes[i - 1].ward === q.ward;
+    if (q.candidate) return `Labour candidate for ${q.ward}, ${q.name}, ${after ? "added" : "said"}: “${q.text}”`;
+    return after && !quotes[i - 1].candidate
+      ? `Fellow ${q.ward} Labour councillor Cllr ${q.name} added: “${q.text}”`
+      : `Local Labour councillor for ${q.ward}, Cllr ${q.name}, said: “${q.text}”`;
+  });
+}
+
+// Tick boxes for the 32 wards; wards with a Labour team are in bold. Tags that aren't on the
+// list (from older stories) are kept as extra boxes so nothing is lost.
+function wardPicker(selected, onChange) {
+  const labour = new Set(((state.wards && state.wards.data.wards) || []).map((w) => w.name));
+  const names = [...WARDS, ...selected.filter((w) => !WARDS.includes(w))];
+  const boxes = names.map((w) => [w, el("input", { type: "checkbox", checked: selected.includes(w), onchange: onChange })]);
+  return {
+    el: el("div", { class: "wardgrid" }, boxes.map(([w, box]) => el("label", { class: labour.has(w) ? "labour" : "" }, box, w))),
+    value: () => boxes.filter(([, box]) => box.checked).map(([w]) => w),
+  };
+}
+
+// The story form. It is used for a waiting draft (mode "draft") and for a story already on the
+// website (mode "published", passed in the same shape as a draft: see articleAsDraft).
+function storyEditor(d, mode) {
+  const isDraft = mode === "draft";
+  const markDirty = () => { state.dirty = true; };
+  const f = {
+    sourceName: el("input", { type: "text", value: defaultSourceName(d) }),
+    headline: el("input", { type: "text", class: "headline-input", value: d.headline || "" }),
+    summary: el("textarea", {}, d.summary || ""),
+    body: el("textarea", { class: "body" }, (d.body || []).join("\n\n")),
+    topic: el("input", { type: "text", value: d.topic || "" }),
+    sourceTitle: el("input", { type: "text", value: d.source_title || d.sourceTitle || "" }),
+    sourceDate: el("input", { type: "text", value: d.source_date || d.sourceDate || "" }),
+    sourceUrl: el("input", { type: "url", value: d.sourceUrl || "", placeholder: "https://www.swansea.gov.uk/…" }),
+  };
+  const wards = wardPicker(d.wards || [], () => refreshAuto());
+  const collect = () => ({
+    headline: f.headline.value.trim(),
+    summary: f.summary.value.trim(),
+    body: f.body.value.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean),
+    wards: wards.value(),
+    topic: ownTopics(f.topic.value).join(" "),
+    sourceName: f.sourceName.value.trim(),
+    sourceTitle: f.sourceTitle.value.trim(),
+    sourceDate: f.sourceDate.value.trim(),
+    sourceUrl: f.sourceUrl.value.trim(),
+  });
+
+  const group = `lead-${mode}-${d.id}`;
+  const photoBox = el("div");
+  const photos = [];
+  const addCard = (p, isLead) => { const c = photoCard(p, group, isLead, update); photos.push(c); photoBox.append(c.el); };
+  (d.images || []).filter((i) => i && (i.file || i.src)).forEach((p, i) => addCard({ ...p }, i === 0));
+  // Photos being used, lead photo first.
+  const usedPhotos = () => photos.filter((p) => p.used()).sort((a, b) => Number(b.lead()) - Number(a.lead()));
+
+  const picker = el("input", { type: "file", accept: "image/*", multiple: true, style: "display:none" });
+  picker.addEventListener("change", async () => {
+    for (const file of picker.files) {
+      try { const r = await resizePhoto(file); addCard({ b64: r.b64, width: r.width, height: r.height, alt: "", caption: "", credit: "" }, photos.length === 0); }
+      catch (e) { setStatus(`Could not read ${file.name}: ${e.message}`, "err"); }
+    }
+    picker.value = "";
+    markDirty();
+    update();
+  });
+  const addBtn = el("button", { class: "secondary", type: "button", onclick: () => picker.click() }, "Add a photo");
+  const photoHint = el("p", { class: "hint" });
+
+  const checkTexts = isDraft
+    ? [...(d.checks || []), "I have read the article and every fact matches the original source."]
+    : ["I have read my changes and every fact matches the original source."];
+  const factChecks = checkTexts.map((c) => el("label", {}, el("input", { type: "checkbox", onchange: update }), c));
+  const permission = el("label", {}, el("input", { type: "checkbox", onchange: update }), "We have permission to publish the photos being used, and anyone identifiable in them is happy to be pictured.");
+
+  // Facebook and X (drafts only; published stories are sent from the Published list).
+  const articles = (state.published && state.published.data.articles) || [];
+  const prevPublished = isDraft ? articles.find((a) => a.id === d.id) : null;
+  const alreadySent = !!(prevPublished && prevPublished.facebook);
+  const sentBefore = !alreadySent && d.sent && d.sent.facebook;
+  const facebookBox = el("input", { type: "checkbox", checked: alreadySent, disabled: alreadySent });
+  const facebook = el("label", { class: "tick" }, facebookBox, alreadySent
+    ? "Already sent to the Swansea Labour Councillors Facebook page and X."
+    : sentBefore
+      ? `This story was sent to Facebook, X and Instagram before, on ${new Date(d.sent.facebook).toLocaleDateString("en-GB")}. Tick to post it again.`
+      : "Also post to the Swansea Labour Councillors Facebook page, X and Instagram (usually appears within about 15 minutes).");
+  // What Zapier will post: the summary plus hashtags, refreshed as the story changes until the
+  // text is edited by hand. Only an edited text is saved with the story (facebookText).
+  const autoText = () => autoFacebookText({ headline: f.headline.value, summary: f.summary.value, wards: wards.value(), topic: f.topic.value }, state.config);
+  const savedText = (prevPublished && prevPublished.facebookText) || d.facebookText || "";
+  const fbText = el("textarea", { style: "min-height:110px" }, savedText || autoText());
+  let fbEdited = !!savedText;
+  fbText.addEventListener("input", () => { fbEdited = fbText.value.trim() !== autoText(); });
+  function refreshAuto() {
+    const guess = guessTopic({ headline: f.headline.value, summary: f.summary.value });
+    f.topic.placeholder = guess ? `Automatic: ${guess}` : "e.g. Housing";
+    if (!fbEdited) fbText.value = autoText();
+  }
+  for (const k of ["headline", "summary", "topic"]) f[k].addEventListener("input", refreshAuto);
+  refreshAuto();
+  const fbReset = el("button", { class: "secondary", type: "button", onclick: () => { fbEdited = false; fbText.value = autoText(); markDirty(); } }, "Reset to automatic");
+
+  const people = labourCouncillors(d.wards || []);
+  const quoteBox = el("div");
+  const wardQuotes = [];
+  const quoteChanged = () => { markDirty(); update(); };
+  const addQuote = (q) => { const c = wardQuoteCard(q, people, quoteChanged); wardQuotes.push(c); quoteBox.append(c.el); };
+  (d.ward_quotes || []).forEach(addQuote);
+  const addQuoteBtn = el("button", { class: "secondary", type: "button", onclick: () => { addQuote({}); quoteChanged(); } }, "Add a councillor or candidate quote");
+  const quoteHint = el("p", { class: "hint" });
+  // Ticked quotes go in just before the closing paragraph.
+  const withQuotes = (body) => {
+    const quotes = wardQuoteParagraphs(wardQuotes.filter((q) => q.ticked()).map((q) => q.value()));
+    const out = body.slice();
+    if (quotes.length) out.splice(Math.max(out.length - 1, 0), 0, ...quotes);
+    return out;
+  };
+
+  const mainBtn = el("button", { class: "primary", onclick: isDraft ? publish : saveEdit }, isDraft ? "Publish to website" : "Save changes");
+  const saveBtn = isDraft ? el("button", { class: "secondary", onclick: saveDraft }, "Save draft") : null;
+  // v2: says, beside the buttons, what is still needed before the main button will work
+  const why = el("p", { class: "why", "aria-live": "polite" });
+  let busy = false;
+  function update() {
+    const anyUsed = photos.some((p) => p.used());
+    const missingAlt = photos.some((p) => !p.valid());
+    permission.style.display = anyUsed ? "" : "none";
+    photoHint.textContent = !photos.length
+      ? "No photos came with this story. Without one, it shows a red Swansea Labour panel."
+      : missingAlt ? `Every photo you use needs a description before you can ${isDraft ? "publish" : "save"}.`
+      : !isDraft && photos.some((p) => !p.used()) ? "Unticked photos are taken off the story, and off the website, when you save." : "";
+    const badQuote = wardQuotes.some((q) => q.ticked() && (!q.value().name || !q.value().text));
+    quoteHint.textContent = badQuote ? `A ticked quote needs a councillor or candidate and their words before you can ${isDraft ? "publish" : "save"}.` : "";
+    const ticks = [...factChecks, ...(anyUsed ? [permission] : [])];
+    mainBtn.disabled = busy || !imprintOk(state.config.data.imprint) || missingAlt || badQuote || ticks.some((l) => !l.firstChild.checked);
+    if (saveBtn) saveBtn.disabled = busy;
+    why.textContent = busy || !mainBtn.disabled ? ""
+      : !imprintOk(state.config.data.imprint) ? "Publishing is off until the imprint is added in Settings."
+      : missingAlt ? "A photo you are using still needs a description."
+      : badQuote ? "A ticked quote is missing a name or its words."
+      : `Tick the confirmations to ${isDraft ? "publish" : "save"}.`;
+  }
+  const working = (on) => { busy = on; update(); };
+
+  async function publish() {
+    working(true);
+    try {
+      const images = [];
+      for (const [i, p] of usedPhotos().entries()) {
+        setStatus(`Uploading photo ${i + 1}…`);
+        const src = `images/${d.id}/${i + 1}.jpg`;
+        await writeB64(conn.site, src, await p.bytes(), `Photo for ${d.id}`);
+        images.push({ src, ...p.value() });
+      }
+      setStatus("Publishing…");
+      const fresh = await readJson(conn.site, "articles.json") || { data: { imprint: "", articles: [] } };
+      const now = new Date().toISOString();
+      const previous = fresh.data.articles.find((a) => a.id === d.id);
+      const v = collect();
+      const article = {
+        id: d.id,
+        // A story put back into Drafts keeps the date it was first published.
+        date: previous ? previous.date : d.originalDate || now,
+        updated: now,
+        headline: v.headline,
+        summary: v.summary,
+        body: withQuotes(v.body),
+        images,
+        wards: v.wards,
+        ...(v.topic && { topic: v.topic }),
+        sourceName: v.sourceName,
+        sourceTitle: v.sourceTitle,
+        sourceDate: v.sourceDate,
+        sourceUrl: v.sourceUrl,
+      };
+      const customText = fbText.value.trim();
+      if (customText && customText !== autoFacebookText(article, state.config)) article.facebookText = customText;
+      if (previous && previous.facebook) Object.assign(article, facebookFields(previous), previous.socialImage && { socialImage: previous.socialImage });
+      else if (facebookBox.checked) {
+        Object.assign(article, newFacebookSend(d.id));
+        if (imageStyleOn(state.config)) {
+          setStatus("Making the headline image…");
+          const lead = usedPhotos()[0];
+          await addSocialImage(article, lead ? await imageFromB64(await lead.bytes()) : null);
+          setStatus("Publishing…");
+        }
+      }
+      else if (sentBefore) Object.assign(article, facebookFields(d.sent));
+      const list = [article, ...fresh.data.articles.filter((a) => a.id !== d.id)];
+      await writeSite({ imprint: state.config.data.imprint, articles: list }, fresh.sha, `Publish: ${article.headline}`);
+      await deleteFile(conn.engine, d._path, d._sha, `Published draft ${d.id}`);
+      await deleteFolder(conn.engine, `data/drafts/${d.id}`, `Published draft ${d.id}`);
+      state.dirty = false;
+      await loadAll();
+      setStatus("Published. It will show on the website within a few minutes.", "ok");
+    } catch (e) { setStatus(e.message, "err"); working(false); }
+  }
+  // Keeps the edits on the draft without publishing it: text, wards, photos and their
+  // descriptions, quote wording and which quotes are ticked.
+  async function saveDraft() {
+    working(true);
+    try {
+      setStatus("Saving draft…");
+      const v = collect();
+      const ordered = photos.slice().sort((a, b) => Number(b.used() && b.lead()) - Number(a.used() && a.lead()));
+      const images = [];
+      for (const [i, p] of ordered.entries()) {
+        let file = p.p.file;
+        if (!file) {
+          file = `data/drafts/${d.id}/${Date.now().toString(36)}-${i}.jpg`;
+          await writeB64(conn.engine, file, await p.bytes(), `Photo for draft ${d.id}`);
+        }
+        images.push({ file, use: p.used(), ...p.value() });
+      }
+      const { _path, _sha, sourceTitle, sourceDate, facebookText, topic, ...rest } = d;
+      const custom = fbText.value.trim();
+      const next = {
+        ...rest,
+        headline: v.headline,
+        summary: v.summary,
+        body: v.body,
+        wards: v.wards,
+        ...(v.topic && { topic: v.topic }),
+        sourceName: v.sourceName,
+        source_title: v.sourceTitle,
+        source_date: v.sourceDate,
+        sourceUrl: v.sourceUrl,
+        images,
+        ward_quotes: wardQuotes.filter((q) => !q.removed()).map((q) => ({ ...q.value(), ...(q.ticked() && { agreed: true }) })).filter((q) => q.name || q.text),
+        ...(custom && custom !== autoText() && { facebookText: custom }),
+        editedAt: new Date().toISOString(),
+      };
+      await writeJson(conn.engine, _path, next, _sha, `Draft edited: ${v.headline}`);
+      state.dirty = false;
+      await loadAll();
+      setStatus("Draft saved. It is still waiting to be published.", "ok");
+    } catch (e) { setStatus(e.message, "err"); working(false); }
+  }
+  // Saves changes to a story that is already on the website.
+  async function saveEdit() {
+    working(true);
+    try {
+      const images = [];
+      for (const [i, p] of usedPhotos().entries()) {
+        let src = p.p.src;
+        if (!src) {
+          setStatus("Uploading photo…");
+          src = `images/${d.id}/${Date.now().toString(36)}-${i}.jpg`;
+          await writeB64(conn.site, src, await p.bytes(), `Photo for ${d.id}`);
+        }
+        images.push({ src, ...p.value() });
+      }
+      setStatus("Saving…");
+      const fresh = await readJson(conn.site, "articles.json");
+      const previous = fresh && fresh.data.articles.find((a) => a.id === d.id);
+      if (!previous) throw new Error("This story is no longer on the website, so the changes were not saved.");
+      const v = collect();
+      const { image, imageAlt, topic, ...rest } = previous;
+      const article = {
+        ...rest,
+        updated: new Date().toISOString(),
+        headline: v.headline,
+        summary: v.summary,
+        body: withQuotes(v.body),
+        images,
+        wards: v.wards,
+        ...(v.topic && { topic: v.topic }),
+        sourceName: v.sourceName,
+        sourceTitle: v.sourceTitle,
+        sourceDate: v.sourceDate,
+        sourceUrl: v.sourceUrl,
+      };
+      fresh.data.articles = fresh.data.articles.map((x) => (x.id === d.id ? article : x));
+      await writeSite(fresh.data, fresh.sha, `Edit: ${article.headline}`);
+      // Photos taken off the story are removed from the website too.
+      const keep = new Set(images.map((i) => i.src));
+      const dir = await gh(conn.site, `images/${d.id}`);
+      for (const file of Array.isArray(dir) ? dir : []) {
+        if (file.type === "file" && !keep.has(file.path)) await deleteFile(conn.site, file.path, file.sha, `Photo no longer used by ${d.id}`);
+      }
+      state.dirty = false;
+      state.editing = null;
+      await loadAll();
+      setStatus(previous.facebook
+        ? "Saved. It will show on the website within a few minutes. This story has been sent to Facebook: if you changed the photo or headline, use \"Refresh Facebook preview\" so the post shows the change."
+        : "Saved. It will show on the website within a few minutes.", "ok");
+    } catch (e) { setStatus(e.message, "err"); working(false); }
+  }
+  async function reject() {
+    if (!confirm("Reject and delete this draft and its photos?")) return;
+    try {
+      await deleteFile(conn.engine, d._path, d._sha, `Rejected draft ${d.id}`);
+      await deleteFolder(conn.engine, `data/drafts/${d.id}`, `Rejected draft ${d.id}`);
+      state.dirty = false;
+      await loadAll();
+      setStatus("Draft rejected.", "ok");
+    } catch (e) { setStatus(e.message, "err"); }
+  }
+
+  const quoted = d.people_quoted || [];
+  const quotedTable = quoted.length
+    ? el("table", {}, el("tr", {}, el("th", { text: "Quoted" }), el("th", { text: "Role" }), el("th", { text: "Treated as" })),
+        quoted.map((p) => el("tr", {}, el("td", { text: p.name }), el("td", { text: p.role }), el("td", { text: p.treatment }))))
+    : el("p", { class: "hint", text: "No one is quoted." });
+
+  // v2: the same boxes as before, grouped into titled cards. The confirmations now sit last,
+  // straight above the buttons, with Facebook and X just before them.
+  const head = el("div", { class: "editor-head" },
+    isDraft ? el("span", { class: "badge", text: d.sourceFile || "Draft" }) : [el("span", { class: "badge ink", text: "Published" }), el("span", { "data-live": d.id })],
+    isDraft && d.status === "needs-attention" ? el("span", { class: "badge warn", text: "Needs attention" }) : null,
+    isDraft && d.createdAt ? el("span", { class: "hint", text: "Added " + shortDateTime(d.createdAt) }) : null,
+    isDraft ? null : el("a", { class: "hint", href: pageUrlOf(state.config) + "?article=" + encodeURIComponent(d.id), target: "_blank", rel: "noopener", text: "View it on the website ↗" }));
+  const root = el("div", { class: "editor" },
+    head,
+    card("Story",
+      el("label", { text: "Headline" }), f.headline,
+      el("label", { text: "Summary (shown on the news card)" }), f.summary,
+      el("label", { text: "Article" }), f.body,
+      el("p", { class: "hint", text: "Leave a blank line between paragraphs." })),
+    card("Photos", photoBox, photoHint, picker, el("div", { class: "row-btns" }, addBtn)),
+    card("Wards and topic",
+      el("label", { text: "Wards this story is about (optional)" }), wards.el,
+      el("p", { class: "hint", text: "Tick every ward the story is about, including wards without Labour councillors. Wards in bold have a Labour page, which shows the story too. Leave them all unticked for a city-wide story." }),
+      el("label", { text: "Topic hashtags (optional, up to two words)" }), f.topic,
+      el("p", { class: "hint", text: "Used in the Facebook, X and Instagram posts, after the ward tag. The first word is always used; a second is used only when the story has no ward. Put a space between two. Leave it empty to use the automatic ones." })),
+    card("Quotes",
+      isDraft ? [el("label", { text: "People quoted" }), quotedTable] : null,
+      el("label", { text: "Ward councillor and candidate quotes (optional)" }),
+      el("p", { class: "hint", text: `Only ticked quotes go into the article, just before the closing paragraph. Tick one only once the councillor or candidate has agreed the wording. Leave them unticked to ${isDraft ? "publish the story as it is" : "leave the article as it is"}.` }),
+      quoteBox, quoteHint, el("div", { class: "row-btns" }, addQuoteBtn)),
+    card("Source",
+      el("label", { text: "Based on (shown under the article)" }), f.sourceName,
+      el("p", { class: "hint", text: "Reads \"Based on …\", e.g. \"a Swansea Council press release\" or \"a Facebook post by Cllr Rob Stewart\"." }),
+      el("div", { class: "two" },
+        el("div", {}, el("label", { text: "Original title" }), f.sourceTitle),
+        el("div", {}, el("label", { text: "Original date" }), f.sourceDate)),
+      el("label", { text: "Link to the original, e.g. on swansea.gov.uk (recommended)" }), f.sourceUrl),
+    isDraft ? card("Facebook, X and Instagram", facebook,
+      el("label", { text: "Facebook post text" }), fbText,
+      el("p", { class: "hint", text: "The summary plus a few hashtags: the story's wards, one topic, then the fixed tags from Settings. Edit it for different wording or tags; the photo, headline and link come from the share page. The X post is the headline, the link and the same hashtags." }),
+      el("div", { class: "row-btns" }, fbReset)) : null,
+    el("div", { class: "checks confirm" }, el("strong", { text: isDraft ? "Before publishing, confirm" : "Before saving, confirm" }), factChecks, permission),
+    el("div", { class: "actionbar" }, mainBtn, saveBtn,
+      isDraft ? el("button", { class: "secondary danger", onclick: reject }, "Reject")
+        : el("button", { class: "secondary", onclick: () => { if (!leaveEdits()) return; state.editing = null; renderPublished(); } }, "Cancel"),
+      why));
+  // Anything typed or ticked in the form counts as an unsaved change, apart from the
+  // confirmation ticks, which are never saved.
+  const changed = (e) => { if (!e.target.closest(".confirm")) markDirty(); };
+  root.addEventListener("input", changed);
+  root.addEventListener("change", changed);
+  update();
+  return root;
+}
+
+// ---- Published ----
+// A published story in the shape the story editor expects.
+function articleAsDraft(a) {
+  return {
+    id: a.id, headline: a.headline, summary: a.summary, body: a.body || [], wards: a.wards || [], topic: a.topic || "",
+    sourceName: a.sourceName || "", source_title: a.sourceTitle || "", source_date: a.sourceDate || "", sourceUrl: a.sourceUrl || "",
+    images: imagesOf(a).map((i) => ({ ...i, use: true })), checks: [], ward_quotes: [], people_quoted: [],
+  };
+}
+function renderPublished() {
+  const root = $("#tab-published"); root.innerHTML = "";
+  const list = state.published.data.articles;
+  const editing = state.editing && list.find((a) => a.id === state.editing);
+  if (editing) {
+    root.append(
+      el("div", { class: "btns", style: "margin-top:0" }, el("button", { class: "secondary", onclick: () => { if (!leaveEdits()) return; state.editing = null; renderPublished(); } }, "← All published stories")),
+      el("p", { class: "hint", text: "You are editing a story that is on the website. Changes show there a few minutes after you save." }),
+      storyEditor(articleAsDraft(editing), "published"));
+    paintLive();
+    return;
+  }
+  state.editing = null;
+  const rebuild = el("button", { class: "secondary", onclick: async () => {
+    try { setStatus("Rebuilding…"); await writeSitemap(list); await writeSharePages(list); await writeFeed(list); setStatus("Sitemap, share pages and the Facebook, X and Instagram feeds rebuilt.", "ok"); } catch (e) { setStatus(e.message, "err"); }
+  } }, "Rebuild sitemap, share pages and social feeds");
+  const upkeep = el("div", { class: "card" }, el("h3", { class: "card-title", text: "Housekeeping" }),
+    el("p", { class: "hint", text: "Writes the sitemap, the share pages and the Facebook, X and Instagram feeds again from the published stories." }),
+    el("div", { class: "row-btns" }, rebuild));
+  if (!list.length) { root.append(el("div", { class: "empty" }, el("strong", { text: "Nothing published yet" })), upkeep); return; }
+  // v2: one card per story, with a search box, in place of the table. Same buttons as before.
+  const rows = list.map((a) => {
+    const imgs = imagesOf(a);
+    const fbHolder = el("div", { class: "story-extra" });
+    // v2.2: the Facebook text and Social image panels share this space; each button opens its
+    // own panel (closing the other), and a second click closes it.
+    const togglePanel = (kind, open) => {
+      const isOpen = fbHolder.dataset.panel === kind && fbHolder.firstChild;
+      fbHolder.innerHTML = ""; delete fbHolder.dataset.panel;
+      if (!isOpen) { fbHolder.dataset.panel = kind; open(); }
+    };
+    const fbToggle = el("button", { class: "secondary", onclick: () => togglePanel("facebook", () => fbHolder.append(facebookTextEditor(a))) },
+      a.facebookText ? "Facebook text (custom)" : "Facebook text");
+    const debuggerUrl = "https://developers.facebook.com/tools/debug/?q=" + encodeURIComponent(siteUrl(`share/${encodeURIComponent(a.id)}.html`));
+    const item = el("li", { class: "story" },
+      imgs[0] ? el("img", { class: "story-thumb", src: siteUrl(imgs[0].src), alt: imgs[0].alt || "", loading: "lazy" }) : el("span", { class: "story-thumb none", text: "No photo" }),
+      el("div", {},
+        el("a", { class: "story-title", href: pageUrlOf(state.config) + "?article=" + encodeURIComponent(a.id), target: "_blank", rel: "noopener", text: a.headline }),
+        el("div", { class: "story-meta" },
+          el("span", { text: shortDate(a.date) }),
+          el("span", { "data-live": a.id }),
+          (a.wards || []).length ? el("span", { text: a.wards.join(", ") }) : null,
+          a.facebook ? el("span", { class: "badge", text: "Sent to Facebook, X and Instagram " + new Date(a.facebook).toLocaleDateString("en-GB") }) : null)),
+      el("div", { class: "story-actions" },
+        el("button", { class: "secondary", onclick: () => { if (!leaveEdits()) return; state.editing = a.id; renderPublished(); window.scrollTo(0, 0); } }, "Edit"),
+        el("button", { class: "secondary", onclick: () => postToFacebook(a) }, a.facebook ? "Send to Facebook, X and Instagram again" : "Post to Facebook, X and Instagram"),
+        fbToggle,
+        el("button", { class: "secondary", onclick: () => togglePanel("social", () => socialImagePanel(a, fbHolder)) }, "Social image"),
+        // Facebook keeps the photo and headline it saw first; its Sharing Debugger ("Scrape Again") refreshes them.
+        a.facebook ? el("a", { class: "hint", href: debuggerUrl, target: "_blank", rel: "noopener", title: "Opens Facebook's Sharing Debugger. Click Scrape Again there after changing a sent story's photo or headline.", text: "Refresh Facebook preview ↗" }) : null,
+        el("button", { class: "secondary danger", onclick: () => unpublish(a) }, "Unpublish")),
+      fbHolder);
+    return { el: item, text: `${a.headline} ${(a.wards || []).join(" ")} ${a.topic || ""}`.toLowerCase() };
+  });
+  const find = searchBox("Search published stories by headline or ward", rows, "story", "stories");
+  root.append(el("div", { class: "toolbar" }, find.input, find.shown),
+    el("p", { class: "hint", id: "live-note", role: "status" }),
+    el("ul", { class: "stories" }, rows.map((r) => r.el)), upkeep);
+  paintLive();
+}
+// Edits the text Zapier posts for one published story. Saving the automatic text unchanged
+// clears any custom text, so later edits to the summary flow through again.
+function facebookTextEditor(a) {
+  const auto = autoFacebookText(a, state.config);
+  const ta = el("textarea", { style: "min-height:110px" }, facebookBodyOf(a, state.config));
+  const hint = el("p", { class: "hint", text: (a.facebookText
+    ? "Custom text. Reset to go back to the automatic summary and hashtags."
+    : "Automatic: the summary plus hashtags. Edit it to change what Zapier posts next time this story is sent.")
+    + (imageStyleOn(state.config) ? " With the headline image, the imprint is printed on the image, so it is not added to the text." : " Your imprint from Settings is added to the end automatically.") });
+  async function save(text) {
+    try {
+      setStatus("Saving…");
+      const fresh = await readJson(conn.site, "articles.json");
+      fresh.data.articles = fresh.data.articles.map((x) => {
+        if (x.id !== a.id) return x;
+        const { facebookText, ...rest } = x;
+        return text ? { ...rest, facebookText: text } : rest;
+      });
+      await writeSite(fresh.data, fresh.sha, `Facebook text: ${a.headline}`);
+      await loadAll();
+      setStatus(text ? "Facebook text saved. It is used the next time this story is sent to Facebook." : "Facebook text reset to automatic.", "ok");
+    } catch (e) { setStatus(e.message, "err"); }
+  }
+  return el("div", { class: "card" }, el("h3", { text: "Facebook post text" }), ta, hint,
+    el("div", { class: "row-btns" },
+      el("button", { class: "primary", onclick: () => save(ta.value.trim() === auto ? "" : ta.value.trim()) }, "Save"),
+      el("button", { class: "secondary", onclick: () => save("") }, "Reset to automatic")));
+}
+function newFacebookSend(id) {
+  const sentAt = new Date().toISOString();
+  return { facebook: sentAt, facebookGuid: `${id}-${Date.parse(sentAt).toString(36)}` };
+}
+function facebookFields(a) {
+  return a.facebookGuid ? { facebook: a.facebook, facebookGuid: a.facebookGuid } : { facebook: a.facebook };
+}
+async function postToFacebook(a) {
+  const question = a.facebook
+    ? `"${a.headline}" was already sent to Facebook, X and Instagram on ${new Date(a.facebook).toLocaleDateString("en-GB")}. Send it again? If it did post last time, it will appear twice.`
+    : `Post "${a.headline}" to the Swansea Labour Councillors Facebook page and X? It usually appears within about 15 minutes.`;
+  const newStyle = imageStyleOn(state.config);
+  const fbPreview = newStyle
+    ? `Facebook post (headline image, with the article link added as the first comment):\n${facebookImageTextOf(a, state.config)}`
+    : `Facebook post:\n${facebookTextOf(a, state.config)}`;
+  if (!confirm(`${question}\n\n${fbPreview}\n\nX post:\n${xTextOf(a, state.config)}\n\nInstagram: the ${newStyle ? "headline image" : "lead photo"}, with the headline and the story as the caption.`)) return;
+  try {
+    let sent = { ...a, ...newFacebookSend(a.id) };
+    delete sent.socialImage; // a story sent again in the old style goes back to its plain photo
+    if (newStyle) {
+      setStatus("Making the headline image…");
+      await addSocialImage(sent, await loadLeadPhoto(a));
+    }
+    const fresh = await readJson(conn.site, "articles.json");
+    fresh.data.articles = fresh.data.articles.map((x) => {
+      if (x.id !== a.id) return x;
+      const { socialImage, ...rest } = x;
+      return { ...rest, facebook: sent.facebook, facebookGuid: sent.facebookGuid, ...(sent.socialImage && { socialImage: sent.socialImage }) };
+    });
+    await writeSite(fresh.data, fresh.sha, `Send to Facebook and X: ${a.headline}`);
+    await loadAll();
+    setStatus("Sent to the Facebook, X and Instagram feeds. Zapier will post it shortly.", "ok");
+  } catch (e) { setStatus(e.message, "err"); }
+}
+// What an unpublished story's share page becomes, so old links from Facebook and X land on
+// the news page with a note instead of an error.
+function removedShareHtml(id, pageUrl) {
+  const url = `${pageUrl}?article=${encodeURIComponent(id)}`;
+  return `<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swansea Labour news</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Swansea Labour news">
+<script>location.replace(${JSON.stringify(url)});<\/script>
+</head>
+<body>
+<p>This story is no longer available. <a href="${pageUrl}">See the latest Swansea Labour news</a>.</p>
+</body>
+</html>
+`;
+}
+// Takes a story off the website and puts it back in Drafts with its photos, so it can be
+// edited and published again. Its photos and share preview come off the website too.
+async function unpublish(a) {
+  if (!leaveEdits()) return;
+  if (!confirm(`Take "${a.headline}" off the website?\n\nIt goes back to Drafts with its photos, so you can edit it and publish it again, or reject it there to delete it. Its photos and share preview are removed from the website.`)) return;
+  try {
+    setStatus("Moving the story back to Drafts…");
+    const now = new Date();
+    const images = [];
+    for (const [i, im] of imagesOf(a).entries()) {
+      if (/^(https?:)?\/\//.test(im.src)) continue;
+      const file = `data/drafts/${a.id}/${i + 1}.jpg`;
+      await writeB64(conn.engine, file, await readRawB64(conn.site, im.src), `Photo for unpublished ${a.id}`);
+      images.push({ file, use: true, width: im.width, height: im.height, alt: im.alt || "", caption: im.caption || "", credit: im.credit || "" });
+    }
+    const draft = {
+      id: a.id, status: "draft", createdAt: now.toISOString(), sourceFile: "Taken off the website",
+      sourceName: a.sourceName || "", sourceUrl: a.sourceUrl || "", not_a_press_release: false,
+      headline: a.headline, summary: a.summary, body: a.body || [],
+      source_title: a.sourceTitle || "", source_date: a.sourceDate || "", people_quoted: [],
+      checks: [`This story was taken off the website on ${now.toLocaleDateString("en-GB")}. Check it is right to publish again.`],
+      wards: a.wards || [], images, ward_quotes: [], originalDate: a.date,
+      ...(a.topic && { topic: a.topic }),
+      ...(a.facebookText && { facebookText: a.facebookText }),
+      ...(a.facebook && { sent: facebookFields(a) }),
+    };
+    const path = `data/drafts/${a.id}.json`;
+    const existing = await gh(conn.engine, path);
+    await writeJson(conn.engine, path, draft, existing && existing.sha, `Unpublished: ${a.headline}`);
+    const fresh = await readJson(conn.site, "articles.json");
+    fresh.data.articles = fresh.data.articles.filter((x) => x.id !== a.id);
+    await writeSite(fresh.data, fresh.sha, `Unpublish: ${a.headline}`);
+    const share = await gh(conn.site, `share/${a.id}.html`);
+    if (share) await writeGenerated(conn.site, `share/${a.id}.html`, removedShareHtml(a.id, pageUrlOf(state.config)), share.sha, `Share page: story unpublished`);
+    await deleteFolder(conn.site, `images/${a.id}`, `Unpublished ${a.id}`);
+    await deleteFolder(conn.site, `social/${a.id}`, `Unpublished ${a.id}`);
+    await loadAll();
+    setStatus("Taken off the website and put back in Drafts.", "ok");
+  } catch (e) { setStatus(e.message, "err"); }
+}
+
+// ---- Wards: councillors and pledges (wards.json in the site repository) ----
+const PLEDGE_STATUS = [["", "Not set (no badge shown)"], ["delivered", "Delivered"], ["in-progress", "In progress"], ["ongoing", "Ongoing"], ["not-yet", "Not yet started"]];
+const slugify = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+// Square-crop a photo to 480 x 480 for the councillor directory.
+// ---- Social image: the lead photo (or Labour red) with the headline over it, for posting by hand ----
+const SOCIAL_FORMATS = {
+  portrait: { w: 1080, h: 1350, label: "Portrait (Facebook, Instagram)" },
+  square: { w: 1080, h: 1080, label: "Square" },
+  landscape: { w: 1200, h: 630, label: "Landscape (X, LinkedIn)" },
+};
+
+function wrapCanvasText(ctx, text, maxWidth) {
+  const lines = [];
+  let line = "";
+  const MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December";
+  const joined = String(text || "").replace(new RegExp(`\\b(\\d{1,2}) (${MONTHS})\\b`, "g"), "$1\u00a0$2");
+  for (const part of joined.split(/[ \t\r\n]+/)) {
+    const word = part.replace(/\u00a0/g, " ");
+    const test = line ? `${line} ${word}` : word;
+    if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = word; }
+    else line = test;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+async function loadLeadPhoto(a) {
+  const lead = imagesOf(a)[0];
+  if (!lead) return null;
+  const tryLoad = async (src) => {
+    const img = new Image();
+    if (!src.startsWith("data:")) img.crossOrigin = "anonymous"; // GitHub Pages allows this, so the canvas can be saved
+    img.src = src; await img.decode(); return img;
+  };
+  // The site and this page share an origin, so the photo can be drawn and saved. Freshly
+  // published photos may not be on the site yet, so fall back to reading them from GitHub.
+  try { return await tryLoad(siteUrl(lead.src)); } catch {}
+  try { return await tryLoad("data:image/jpeg;base64," + await readRawB64(conn.site, lead.src.replace(/^\/+/, ""))); } catch {}
+  return null;
+}
+
+// The Swansea Labour / Llafur Abertawe logo in white (the website's email logo), built in so the
+// image needs nothing else uploaded.
+const SOCIAL_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA0gAAAAxCAMAAADX/Hl9AAADAFBMVEVMaXH////////////////////////////////+/v7////////+/v7////////////////////////////+/v7+/v7////////////////////////////////////+/v7////+/v7////////////+/v7+/v7////////////////////////+/v7////////////////////////////////////////////////////+/v7////////////////////////+/v7////+/v7////////+/v7////+/v7////////////////////////+/v7////////////////////////////////////+/v7+/v7////////////////////////////////////////////////+/v7////////////////////////////////////////////////////////////+/v7////////////////////////////+/v7////////////////////////+/v7////////////////////////////////////////////////////+/v7////////////////////////+/v7////////////////////////////////////////////////////////////////+/v7////////////////////////////////+/v7+/v7////////////////////////+/v7////////////////////////////////////////////////////////////////+/v7////////+/v7////////////////////////////////////////////////////////////////////////////////////////////+/v7////+/v7////////////////////////////////////////////////////////+/v7////////////////9FAhBAAAA/3RSTlMAAgT6+/3+AQP8+QXP+L0IZgaX93BxS76KqxDmtMyGew2jCtPBB9/hwI7O11TpnVwR6OcJ1hdC1bGciLbdw7kL8RLv0jinxL959hV/m9k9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";
+let socialLogo;
+const loadSocialLogo = () => socialLogo || (socialLogo = (async () => { const i = new Image(); i.src = SOCIAL_LOGO; await i.decode(); return i; })());
+// Wraps like wrapCanvasText, then narrows the lines while the count stays the same, so they come out even.
+function balancedLines(ctx, text, maxWidth) {
+  let best = wrapCanvasText(ctx, text, maxWidth);
+  for (let w = maxWidth - 20; w > maxWidth * 0.55; w -= 20) {
+    const lines = wrapCanvasText(ctx, text, w);
+    if (lines.length > best.length) break;
+    best = lines;
+  }
+  return best;
+}
+// The headline image, "news card" look (chosen by Andrew, 28 November 2026): the photo on top,
+// left clear, and under it a panel in the website's red with a yellow line, the headline in the
+// website's heading font (Bebas Neue, capitals), the logo, and the imprint in very small text.
+// A story with no photo gets the website's fallback picture (share-default.jpg).
+async function drawHeadlineImage(canvas, a, img, format) {
+  const { w: W, h: H } = SOCIAL_FORMATS[format];
+  canvas.width = W; canvas.height = H;
+  await document.fonts.load('400 80px "Bebas Neue"').catch(() => {});
+  const logo = await loadSocialLogo().catch(() => null);
+  if (!img) {
+    try { img = new Image(); img.crossOrigin = "anonymous"; img.src = DEFAULT_SHARE_IMAGE.src; await img.decode(); } catch { img = null; }
+  }
+  const ctx = canvas.getContext("2d");
+  const RED = "#e4003b", RED_DARK = "#b8002f", YELLOW = "#fbe70d"; // the website's own colours
+  const k = Math.min(W, H) / 1080, pad = Math.round(70 * k);
+
+  // Headline: capitals, at most 4 lines (3 on the wide size), shrinking to fit
+  const headFont = (size) => `400 ${size}px "Bebas Neue", "Arial Narrow", Arial, sans-serif`;
+  const maxLines = format === "landscape" ? 3 : 4;
+  let size = Math.round(84 * k), lines;
+  for (; size > 40 * k; size -= 2) {
+    ctx.font = headFont(size);
+    lines = balancedLines(ctx, String(a.headline || "").toUpperCase(), W - pad * 2);
+    if (lines.length <= maxLines) break;
+  }
+  const lineH = size * 0.98;
+
+  // Imprint (agent details): very small, along the bottom, always on the image
+  const impSize = Math.max(12, Math.round(13 * k)), impGap = impSize * 1.35;
+  const impFont = `500 ${impSize}px Arial, Helvetica, sans-serif`;
+  ctx.font = impFont;
+  const impLines = wrapCanvasText(ctx, imprintLine(state.config), W - pad * 2);
+  const impLast = H - Math.round(30 * k), impFirst = impLast - (impLines.length - 1) * impGap;
+  const logoH = Math.max(16, Math.round(26 * k));
+  const logoY = (impLines.length ? impFirst - impSize : H - Math.round(30 * k)) - Math.round(15 * k) - logoH;
+  const panelH = Math.round(H - logoY + Math.round(32 * k) + lines.length * lineH + Math.round(60 * k));
+  const photoH = H - panelH;
+
+  // Photo, cropped to fill, keeping the upper part (where faces usually are)
+  if (img) {
+    const scale = Math.max(W / img.width, photoH / img.height);
+    const dw = img.width * scale, dh = img.height * scale;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, photoH); ctx.clip();
+    ctx.drawImage(img, (W - dw) / 2, (photoH - dh) * 0.35, dw, dh);
+    ctx.restore();
+  } else {
+    ctx.fillStyle = RED_DARK; ctx.fillRect(0, 0, W, photoH);
+  }
+  ctx.fillStyle = RED; ctx.fillRect(0, photoH, W, panelH);
+  ctx.fillStyle = YELLOW; ctx.fillRect(0, photoH, W, Math.max(6, Math.round(10 * k)));
+
+  ctx.fillStyle = "#ffffff"; ctx.textBaseline = "alphabetic"; ctx.font = headFont(size);
+  const top = photoH + Math.round(60 * k);
+  lines.forEach((l, i) => ctx.fillText(l, pad, top + (i + 1) * lineH - size * 0.1));
+  if (logo) { const logoW = logo.width * (logoH / logo.height); ctx.drawImage(logo, W - pad - logoW, logoY, logoW, logoH); }
+  ctx.font = impFont; ctx.fillStyle = "rgba(255,255,255,0.88)";
+  impLines.forEach((l, i) => ctx.fillText(l, pad, impFirst + i * impGap));
+}
+
+// v3.0: makes the headline image for a story being sent and saves it in the site repository under
+// social/<story id>/, a folder nothing on the website reads. Each send gets its own file, so
+// Facebook and Instagram never pick up an older copy.
+const imageFromB64 = async (b64) => { const img = new Image(); img.src = "data:image/jpeg;base64," + b64; await img.decode(); return img; };
+async function addSocialImage(article, img) {
+  if (!imprintLine(state.config)) throw new Error("Add a real digital imprint in Settings first: it is printed on the headline image. Nothing was sent.");
+  const canvas = document.createElement("canvas");
+  await drawHeadlineImage(canvas, article, img, "portrait");
+  const blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.9));
+  if (!blob) throw new Error("The headline image could not be made, so nothing was sent. Try again.");
+  const stamp = (article.facebookGuid || "").split("-").pop() || Date.now().toString(36);
+  const path = `social/${article.id}/${stamp}.jpg`;
+  await writeB64(conn.site, path, bytesToB64(await blob.arrayBuffer()), `Headline image for ${article.id}`);
+  article.socialImage = path;
+}
+
+async function socialImagePanel(a, holder) {
+  setStatus("Making social image…");
+  const img = await loadLeadPhoto(a);
+  const canvas = el("canvas", { style: "width:100%;max-width:420px;height:auto;border-radius:6px;display:block;margin:10px 0" });
+  const format = el("select", {}, Object.entries(SOCIAL_FORMATS).map(([k, v]) => el("option", { value: k }, v.label)));
+  const redraw = () => drawHeadlineImage(canvas, a, img, format.value);
+  format.addEventListener("change", redraw);
+  await redraw();
+  if (holder.dataset.panel !== "social") return; // another panel was opened while the photo loaded
+
+  const link = pageUrlOf(state.config) + "?article=" + encodeURIComponent(a.id);
+  const caption = el("textarea", { style: "min-height:110px" }, facebookImageTextOf(a, state.config));
+  const comment = el("textarea", { style: "min-height:60px" }, `Read the full story: ${link}`);
+  const copy = (field) => async () => {
+    try { await navigator.clipboard.writeText(field.value); setStatus("Copied.", "ok"); }
+    catch { field.select(); setStatus("Press Ctrl+C to copy.", ""); }
+  };
+  const download = () => canvas.toBlob((blob) => {
+    const url = URL.createObjectURL(blob);
+    const a2 = el("a", { href: url, download: `${a.id}-${format.value}.png` });
+    document.body.append(a2); a2.click(); a2.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }, "image/png");
+
+  const hasImprint = !!imprintLine(state.config);
+  holder.append(el("div", { class: "card" },
+    el("h3", { text: "Social image" }),
+    !hasImprint ? el("p", { class: "banner", text: "Add a real digital imprint in Settings first. It is printed on the image, and the image can't be downloaded without it." }) : null,
+    el("label", { text: "Image size" }), format,
+    canvas,
+    el("p", { class: "hint", text: "The imprint is printed in small text along the bottom of the image. It is not repeated in the post text." }),
+    el("div", { class: "row-btns" }, el("button", { class: "primary", onclick: download, disabled: !hasImprint }, "Download image")),
+    el("label", { text: "Post text" }), caption,
+    el("div", { class: "row-btns" }, el("button", { class: "secondary", onclick: copy(caption) }, "Copy post text")),
+    el("label", { text: "First comment (with the link)" }), comment,
+    el("div", { class: "row-btns" }, el("button", { class: "secondary", onclick: copy(comment) }, "Copy comment")),
+    el("p", { class: "hint", text: "For posting by hand: post the image with the post text, then add the comment straight away as the first comment on your own post." })));
+  setStatus(img || !imagesOf(a).length ? "Social image ready." : "Social image ready. The photo couldn't be loaded, so the red background is used.", "ok");
+}
+
+async function squarePhoto(file) {
+  const bmp = await createImageBitmap(file);
+  const side = Math.min(bmp.width, bmp.height);
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 480;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 480, 480);
+  ctx.drawImage(bmp, (bmp.width - side) / 2, Math.max(0, (bmp.height - side) / 4), side, side, 0, 0, 480, 480);
+  const blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.85));
+  return bytesToB64(await blob.arrayBuffer());
+}
+
+function renderWards() {
+  const root = $("#tab-wards"); root.innerHTML = "";
+  const wards = state.wards.data.wards || [];
+  if (!wards.length) { root.append(el("p", { class: "empty", text: "wards.json has not been uploaded to the site repository yet." })); return; }
+  if (!state.wardSel || !wards.find((w) => w.slug === state.wardSel)) state.wardSel = wards[0].slug;
+  const pick = el("select", { onchange: () => { state.wardSel = pick.value; renderWards(); } },
+    wards.map((w) => el("option", { value: w.slug, selected: w.slug === state.wardSel }, w.name)));
+  root.append(el("div", { class: "card" }, el("label", { text: "Ward" }), pick,
+    el("p", { class: "hint" }, "Changes show on the ward page within a few minutes of saving. ",
+      el("a", { href: new URL("/" + encodeURIComponent(state.wardSel), pageUrlOf(state.config)).href, target: "_blank", rel: "noopener", text: "View the ward page ↗" }))));
+
+  const ward = JSON.parse(JSON.stringify(wards.find((w) => w.slug === state.wardSel)));
+  const pendingPhotos = new Map(); // councillor index -> base64
+
+  // Councillors
+  const peopleBox = el("div");
+  function drawPeople() {
+    peopleBox.innerHTML = "";
+    ward.councillors.forEach((c, i) => {
+      const face = el("img", { class: "face", alt: "", src: pendingPhotos.has(i) ? "data:image/jpeg;base64," + pendingPhotos.get(i) : c.photo ? siteUrl(c.photo) : "" });
+      const file = el("input", { type: "file", accept: "image/*", style: "display:none" });
+      file.addEventListener("change", async () => {
+        if (!file.files[0]) return;
+        try { pendingPhotos.set(i, await squarePhoto(file.files[0])); drawPeople(); } catch (e) { setStatus(e.message, "err"); }
+      });
+      const f = (key, label, attrs = {}) => {
+        const input = el("input", { type: "text", value: c[key] || "", ...attrs });
+        input.addEventListener("input", () => { c[key] = input.value; });
+        return [el("label", { text: label }), input];
+      };
+      const bio = el("textarea", {}, (c.bio || []).join("\n\n"));
+      bio.addEventListener("input", () => { c.bio = bio.value.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean); });
+      peopleBox.append(el("div", { class: "card person" },
+        el("div", {}, face, file, el("div", { class: "row-btns" }, el("button", { class: "secondary", type: "button", onclick: () => file.click() }, "Photo"))),
+        el("div", {},
+          el("div", { class: "two" }, el("div", {}, ...f("name", "Name")), el("div", {}, ...f("role", "Role (optional)", { placeholder: "e.g. Cabinet Member for Education" }))),
+          el("div", { class: "two" }, el("div", {}, ...f("phone", "Phone")), el("div", {}, ...f("email", "Email"))),
+          el("label", { text: "About (optional; blank line between paragraphs)" }), bio,
+          el("div", { class: "row-btns" },
+            el("button", { class: "secondary", type: "button", onclick: () => { if (i > 0) { ward.councillors.splice(i - 1, 0, ward.councillors.splice(i, 1)[0]); drawPeople(); } } }, "Move up"),
+            el("button", { class: "secondary danger", type: "button", onclick: () => { if (confirm(`Remove ${c.name || "this councillor"} from ${ward.name}?`)) { ward.councillors.splice(i, 1); pendingPhotos.delete(i); drawPeople(); } } }, "Remove")))));
+    });
+  }
+  drawPeople();
+
+  // Pledges
+  const pledgeBox = el("div");
+  function drawPledges() {
+    pledgeBox.innerHTML = "";
+    ward.pledges.forEach((p, i) => {
+      const t = el("input", { type: "text", value: p.title || "" }); t.addEventListener("input", () => { p.title = t.value; });
+      const d = el("textarea", {}, p.detail || ""); d.addEventListener("input", () => { p.detail = d.value; });
+      const s = el("select", {}, PLEDGE_STATUS.map(([v, l]) => el("option", { value: v, selected: (p.status || "") === v }, l)));
+      s.addEventListener("change", () => { p.status = s.value; });
+      const ev = el("input", { type: "text", value: p.evidence || "", placeholder: "e.g. New play area opened at Gors Avenue in June 2025." }); ev.addEventListener("input", () => { p.evidence = ev.value; });
+      const eu = el("input", { type: "url", value: p.evidenceUrl || "", placeholder: "https://…" }); eu.addEventListener("input", () => { p.evidenceUrl = eu.value; });
+      pledgeBox.append(el("div", { class: "card" },
+        el("label", { text: "Pledge" }), t,
+        el("label", { text: "What was promised" }), d,
+        el("div", { class: "two" }, el("div", {}, el("label", { text: "Progress" }), s), el("div", {}, el("label", { text: "Link to evidence (optional)" }), eu)),
+        el("label", { text: "What has happened (optional)" }), ev,
+        el("div", { class: "row-btns" },
+          el("button", { class: "secondary", type: "button", onclick: () => { if (i > 0) { ward.pledges.splice(i - 1, 0, ward.pledges.splice(i, 1)[0]); drawPledges(); } } }, "Move up"),
+          el("button", { class: "secondary danger", type: "button", onclick: () => { if (confirm("Remove this pledge?")) { ward.pledges.splice(i, 1); drawPledges(); } } }, "Remove"))));
+    });
+  }
+  drawPledges();
+  const heading = el("input", { type: "text", value: ward.pledgeHeading || "Our pledges" });
+  heading.addEventListener("input", () => { ward.pledgeHeading = heading.value; });
+
+  async function save() {
+    try {
+      for (const [i, b64] of pendingPhotos) {
+        const c = ward.councillors[i]; if (!c) continue;
+        setStatus(`Uploading photo of ${c.name}…`);
+        const path = `images/councillors/${slugify(c.name || "councillor")}-${Date.now().toString(36)}.jpg`;
+        await writeB64(conn.site, path, b64, `Photo for ${c.name}`);
+        c.photo = path;
+      }
+      setStatus("Saving…");
+      const fresh = await readJson(conn.site, "wards.json");
+      const data = fresh ? fresh.data : { wards: [] };
+      data.wards = data.wards.map((w) => (w.slug === ward.slug ? ward : w));
+      data.updated = new Date().toISOString().slice(0, 10);
+      await writeJson(conn.site, "wards.json", data, fresh && fresh.sha, `Update ${ward.name} ward`);
+      await loadAll(); showTab("wards");
+      setStatus(`${ward.name} saved. The ward page updates within a few minutes.`, "ok");
+    } catch (e) { setStatus(e.message, "err"); }
+  }
+
+  root.append(
+    el("h2", { text: "Councillors", class: "section-title" }), peopleBox,
+    el("div", { class: "row-btns" }, el("button", { class: "secondary", type: "button", onclick: () => { ward.councillors.push({ name: "", role: "", phone: "", email: "", photo: "", bio: [] }); drawPeople(); } }, "Add councillor")),
+    el("h2", { text: "Pledges", class: "section-title" }),
+    el("div", { class: "card" }, el("label", { text: "Heading shown on the page" }), heading,
+      el("p", { class: "hint", text: "Pledges with no progress set show without a badge. The progress bar appears once at least one has a status." })),
+    pledgeBox,
+    el("div", { class: "row-btns" }, el("button", { class: "secondary", type: "button", onclick: () => { ward.pledges.push({ title: "", detail: "", status: "", evidence: "", evidenceUrl: "" }); drawPledges(); } }, "Add pledge")),
+    el("div", { class: "sticky" }, el("button", { class: "primary", onclick: save }, `Save ${ward.name}`)));
+}
+
+// ---- Map: delivery projects (delivery.json in the site repository) ----
+const THEMES = ["Play", "Sport and leisure", "Homes", "Active travel", "Regeneration", "Coast and countryside", "Community", "Roads"];
+const SITE_WARD_NAMES = ["Bôn-y-maen", "Castle", "Cockett", "Dunvant & Killay", "Gorseinon & Penyrheol", "Gowerton", "Landore", "Llansamlet", "Llwchwr", "Morriston", "Mynyddbach", "Penclawdd", "Penderry", "Pontarddulais", "Pontlliw & Tircoed", "St Thomas", "Townhill", "Waunarlwydd", "West Cross"];
+const wardKey = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\band\b/g, "&").replace(/[^a-z&]/g, "");
+
+async function wardAt(lat, lng) {
+  const j = await (await fetch(`https://api.postcodes.io/postcodes?lon=${lng}&lat=${lat}&radius=1000&limit=1`)).json();
+  const councilWard = j.result?.[0]?.admin_ward || "";
+  return { councilWard, ward: SITE_WARD_NAMES.find((w) => wardKey(w) === wardKey(councilWard)) || "" };
+}
+
+function renderMap() {
+  const root = $("#tab-map"); root.innerHTML = "";
+  const projects = state.delivery.data.projects || [];
+  // v2: the same list, with a search box and the status shown as a badge
+  const rows = projects.map((p) => ({
+    el: el("tr", {},
+      el("td", { text: p.date || "" }),
+      el("td", {}, el("a", { href: "#", onclick: (e) => { e.preventDefault(); editProject(p.id); }, text: p.title })),
+      el("td", { text: p.ward || p.councilWard || "" }),
+      el("td", {}, p.status ? el("span", { class: "badge" + (p.status === "Completed" ? " ink" : " warn"), text: p.status }) : null)),
+    text: `${p.title} ${p.ward || p.councilWard || ""} ${p.status || ""} ${p.theme || ""} ${p.date || ""}`.toLowerCase(),
+  }));
+  const find = searchBox("Search the map by project, ward, type or status", rows, "project");
+  root.append(
+    el("div", { class: "toolbar" }, el("button", { class: "primary", onclick: () => editProject(null) }, "Add a project"), find.input, find.shown),
+    el("p", { class: "hint", text: "Click a title to edit it." }),
+    el("div", { class: "tablewrap" }, el("table", {},
+      el("tr", {}, el("th", { text: "Date" }), el("th", { text: "Project" }), el("th", { text: "Ward" }), el("th", { text: "Status" })),
+      rows.map((r) => r.el))));
+}
+
+function editProject(id) {
+  const root = $("#tab-map"); root.innerHTML = "";
+  const existing = (state.delivery.data.projects || []).find((p) => p.id === id);
+  const p = existing ? JSON.parse(JSON.stringify(existing)) : { id: "", title: "", date: new Date().toISOString().slice(0, 7), theme: "Play", status: "Completed", summary: "", lat: null, lng: null, ward: "", councilWard: "", source: { name: "Swansea Council", url: "" } };
+  const input = (val, attrs = {}) => el("input", { type: "text", value: val ?? "", ...attrs });
+  const f = {
+    title: input(p.title), date: input(p.date, { placeholder: "YYYY-MM" }),
+    // v2 fix: the lists also offer every type and status already used on the map (such as
+    // "Planned", "In progress" and "Schools"). Before, opening one of those projects showed the
+    // first choice in the list instead, and saving would have changed it without anyone meaning to.
+    theme: el("select", {}, [...new Set([...THEMES, ...(state.delivery.data.projects || []).map((x) => x.theme).filter(Boolean)])].map((t) => el("option", { value: t, selected: p.theme === t }, t))),
+    status: el("select", {}, [...new Set(["Completed", "Under way", ...(state.delivery.data.projects || []).map((x) => x.status).filter(Boolean)])].map((t) => el("option", { value: t, selected: p.status === t }, t))),
+    summary: el("textarea", {}, p.summary || ""),
+    sourceName: input(p.source?.name || "Swansea Council"), sourceUrl: input(p.source?.url || "", { type: "url", placeholder: "https://www.swansea.gov.uk/…" }),
+    search: input("", { placeholder: "e.g. Gors Avenue, Townhill" }),
+    lat: input(p.lat ?? "", { placeholder: "51.62" }), lng: input(p.lng ?? "", { placeholder: "-3.94" }),
+  };
+  const where = el("p", { class: "hint", text: p.lat ? `Ward: ${p.ward || p.councilWard || "unknown"}` : "No location yet." });
+  const results = el("ul", { class: "results" });
+  async function setPoint(lat, lng) {
+    f.lat.value = (+lat).toFixed(5); f.lng.value = (+lng).toFixed(5);
+    where.textContent = "Finding ward…";
+    try { const w = await wardAt(lat, lng); p.ward = w.ward; p.councilWard = w.councilWard; where.textContent = `Ward: ${w.ward || w.councilWard || "outside Swansea?"}`; }
+    catch { where.textContent = "Could not look up the ward."; }
+  }
+  async function search() {
+    results.innerHTML = "";
+    const q = f.search.value.trim(); if (!q) return;
+    const u = new URL("https://nominatim.openstreetmap.org/search");
+    u.search = new URLSearchParams({ q, format: "jsonv2", limit: "5", countrycodes: "gb", viewbox: "-4.33,51.76,-3.83,51.53", bounded: "1" });
+    try {
+      const j = await (await fetch(u)).json();
+      if (!j.length) results.append(el("li", { class: "hint", text: "Nothing found. Try a street or park name." }));
+      j.forEach((r) => results.append(el("li", {}, el("button", { type: "button", onclick: () => { results.innerHTML = ""; setPoint(r.lat, r.lon); } }, r.display_name))));
+    } catch (e) { results.append(el("li", { class: "hint", text: "Search failed: " + e.message })); }
+  }
+  f.lat.addEventListener("change", () => { if (f.lat.value && f.lng.value) setPoint(f.lat.value, f.lng.value); });
+  f.lng.addEventListener("change", () => { if (f.lat.value && f.lng.value) setPoint(f.lat.value, f.lng.value); });
+
+  async function save() {
+    const lat = parseFloat(f.lat.value), lng = parseFloat(f.lng.value);
+    if (!f.title.value.trim() || !f.summary.value.trim()) return setStatus("A project needs a title and a summary.", "err");
+    if (!isFinite(lat) || !isFinite(lng)) return setStatus("Choose a location so the project can go on the map.", "err");
+    if (!/^(\d{4}-\d{2}|FY\d{4}-\d{2})$/.test(f.date.value.trim())) return setStatus("Date should look like 2026-09 (or FY2024-25 for a financial year).", "err");
+    const item = {
+      id: p.id || slugify(f.title.value).slice(0, 60) + "-" + Date.now().toString(36).slice(-4),
+      title: f.title.value.trim(), date: f.date.value.trim(), theme: f.theme.value, status: f.status.value,
+      summary: f.summary.value.trim(), lat: +lat.toFixed(5), lng: +lng.toFixed(5), ward: p.ward || "", councilWard: p.councilWard || "",
+      source: { name: f.sourceName.value.trim(), url: f.sourceUrl.value.trim() },
+    };
+    try {
+      setStatus("Saving…");
+      const fresh = await readJson(conn.site, "delivery.json");
+      const data = fresh ? fresh.data : { projects: [] };
+      // financial-year dates ("FY2024-25") sort as the end of that year (2025-03)
+      const sortKey = (d) => { const m = /^FY(\d{4})-\d{2}$/.exec(d || ""); return m ? (+m[1] + 1) + "-03" : (d || ""); };
+      data.projects = [item, ...data.projects.filter((x) => x.id !== item.id)].sort((a, b) => sortKey(b.date).localeCompare(sortKey(a.date)));
+      data.updated = new Date().toISOString().slice(0, 10);
+      await writeJson(conn.site, "delivery.json", data, fresh && fresh.sha, `Map: ${item.title}`);
+      await loadAll(); showTab("map");
+      setStatus("Saved. The map updates within a few minutes.", "ok");
+    } catch (e) { setStatus(e.message, "err"); }
+  }
+  async function remove() {
+    if (!confirm(`Remove "${p.title}" from the map?`)) return;
+    try {
+      const fresh = await readJson(conn.site, "delivery.json");
+      fresh.data.projects = fresh.data.projects.filter((x) => x.id !== p.id);
+      await writeJson(conn.site, "delivery.json", fresh.data, fresh.sha, `Map: remove ${p.title}`);
+      await loadAll(); showTab("map");
+      setStatus("Removed from the map.", "ok");
+    } catch (e) { setStatus(e.message, "err"); }
+  }
+
+  root.append(
+    el("div", { class: "btns", style: "margin-top:0" }, el("button", { class: "secondary", onclick: renderMap }, "← All projects")),
+    card(existing ? "Edit this project" : "Add a project",
+      el("label", { text: "Title" }), f.title,
+      el("div", { class: "two" }, el("div", {}, el("label", { text: "Month (YYYY-MM)" }), f.date), el("div", {}, el("label", { text: "Status" }), f.status)),
+      el("label", { text: "Type" }), f.theme,
+      el("label", { text: "Summary (one or two sentences, in your own words)" }), f.summary,
+      el("div", { class: "two" }, el("div", {}, el("label", { text: "Source name" }), f.sourceName), el("div", {}, el("label", { text: "Source link" }), f.sourceUrl))),
+    card("Where it is",
+      el("label", { text: "Find the location" }), el("div", { style: "display:flex;gap:8px" }, f.search, el("button", { class: "secondary", type: "button", onclick: search }, "Search")), results,
+      el("div", { class: "two" }, el("div", {}, el("label", { text: "Latitude" }), f.lat), el("div", {}, el("label", { text: "Longitude" }), f.lng)),
+      where),
+    el("div", { class: "sticky" },
+      el("button", { class: "primary", onclick: save }, existing ? "Save changes" : "Add to map"),
+      existing ? el("button", { class: "secondary danger", onclick: remove }, "Remove from map") : null));
+}
+
+// ---- Settings ----
+function renderSettings() {
+  const root = $("#tab-settings"); root.innerHTML = "";
+  const c = state.config.data;
+  const f = {
+    imprint: el("textarea", { placeholder: "Promoted by [name] on behalf of Swansea Labour, both at [address]." }, c.imprint || ""),
+    pageUrl: el("input", { type: "url", value: c.pageUrl || DEFAULT_PAGE_URL }),
+    councillors: el("textarea", {}, (c.labourCouncillors || []).join("\n")),
+    councilDescription: el("input", { type: "text", value: c.councilDescription || "" }),
+    styleNotes: el("textarea", {}, c.styleNotes || ""),
+    facebookTags: el("input", { type: "text", value: c.facebookTags == null ? DEFAULT_FACEBOOK_TAGS : c.facebookTags, placeholder: "e.g. #Swansea #SwanseaLabour #BuildingABetterSwansea" }),
+    driveInboxFolderId: el("input", { type: "text", value: c.driveInboxFolderId || "" }),
+    socialStyle: el("select", {},
+      el("option", { value: "link" }, "Lead photo, with the article link in the post (as now)"),
+      el("option", { value: "image" }, "Headline image, with the article link in the first comment")),
+  };
+  f.socialStyle.value = c.socialStyle === "image" ? "image" : "link";
+  async function save() {
+    try {
+      const fresh = await readJson(conn.engine, "config.json") || { data: {} };
+      const next = {
+        ...fresh.data,
+        imprint: f.imprint.value.trim(),
+        pageUrl: f.pageUrl.value.trim().replace(/\/+$/, ""),
+        labourCouncillors: f.councillors.value.split("\n").map((s) => s.trim()).filter(Boolean),
+        councilDescription: f.councilDescription.value.trim(),
+        styleNotes: f.styleNotes.value.trim(),
+        facebookTags: f.facebookTags.value.trim(),
+        socialStyle: f.socialStyle.value === "image" ? "image" : undefined, // left out of the file unless switched on
+        driveInboxFolderId: f.driveInboxFolderId.value.trim(),
+      };
+      await writeJson(conn.engine, "config.json", next, fresh.sha, "Update settings");
+      state.config = { data: next, sha: undefined };
+      const site = await readJson(conn.site, "articles.json");
+      if (site && (site.data.imprint !== next.imprint || site.data.pageUrl !== next.pageUrl)) {
+        await writeSite({ ...site.data, imprint: next.imprint }, site.sha, "Update imprint and page address");
+      }
+      await loadAll();
+      setStatus("Settings saved.", "ok");
+    } catch (e) { setStatus(e.message, "err"); }
+  }
+  // v2: the same settings, grouped into titled cards, with Save kept in reach
+  root.append(el("div", { class: "narrow" },
+    card("Legal imprint",
+      el("label", { text: "Digital imprint" }), f.imprint,
+      el("p", { class: "hint", text: "Shown under every article and the news reel. Publishing stays off until this is filled in properly." })),
+    card("Website",
+      el("label", { text: "Website page that shows the news reel" }), f.pageUrl,
+      el("p", { class: "hint", text: "Used to build the links Google is given for each article, e.g. https://www.swansealabour.org/news" })),
+    card("How drafts are written",
+      el("label", { text: "Labour councillors (one per line, e.g. \"Cllr Jane Jones, Cabinet Member for Education\")" }), f.councillors,
+      el("p", { class: "hint", text: "Only these people are quoted as Labour without a check." }),
+      el("label", { text: "How to describe the council" }), f.councilDescription,
+      el("label", { text: "Writing style notes" }), f.styleNotes),
+    card("Facebook, X and Instagram",
+      el("label", { text: "How stories are posted to Facebook and Instagram" }), f.socialStyle,
+      el("p", { class: "hint", text: "The headline image is the lead photo with the headline and the imprint on it. It is only used on Facebook and Instagram, never on the website. Switch to it only once the Facebook Zap has been changed to post the image and add the link as a comment. Stories already sent are not affected, and X posts stay as they are." }),
+      el("label", { text: "Hashtags added to every post" }), f.facebookTags,
+      el("p", { class: "hint", text: "These come first, then the story's ward and one topic tag, e.g. \"#Swansea #SwanseaLabour #BuildingABetterSwansea #Killay #Flooding\". A city-wide story has no ward, so it gets two topic tags. Leave empty for none." })),
+    card("Daily drafts",
+      el("label", { text: "Google Drive drop folder ID" }), f.driveInboxFolderId,
+      el("p", { class: "hint", text: "The last part of the folder's web address, after /folders/." })),
+    el("div", { class: "sticky" }, el("button", { class: "primary", onclick: save }, "Save settings"))));
+}
+
+// ---- Tabs & connect ----
+function showTab(name) {
+  document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+  document.querySelectorAll("main section").forEach((s) => (s.hidden = s.id !== "tab-" + name));
+}
+document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+$("#c-owner").value = conn.owner;
+if (conn.engine) $("#c-engine").value = conn.engine;
+if (conn.site) $("#c-site").value = conn.site;
+$("#c-token").value = conn.token;
+$("#c-save").addEventListener("click", async () => {
+  conn = { owner: $("#c-owner").value.trim(), engine: $("#c-engine").value.trim(), site: $("#c-site").value.trim(), token: $("#c-token").value.trim() };
+  for (const [k, v] of Object.entries(conn)) store.set(k, v);
+  await start();
+});
+
+async function start() {
+  if (!conn.owner || !conn.token) { setConn(false); showTab("connect"); setStatus("Connect your GitHub repositories to begin."); return; }
+  try { await loadAll(); showTab("drafts"); }
+  catch (e) { setConn(false); showTab("connect"); setStatus(e.message, "err"); }
+}
+start();
+</script>
+</body>
+</html>
