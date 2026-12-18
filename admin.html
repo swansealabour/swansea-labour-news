@@ -113,6 +113,7 @@
   .item-thumb.none { background: var(--red-text); opacity: .85; }
   .badge.ready { background: var(--text); color: var(--panel); border-color: transparent; }
   .rail-btn { width: 100%; margin: 0 0 10px; }
+  .empty button { align-self: flex-start; margin-top: 12px; }
   .list + .rail-btn { margin: 12px 0 0; }
   dialog.preview { width: min(1080px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--bg); color: var(--text); }
   dialog.preview::backdrop { background: rgba(0, 0, 0, .55); }
@@ -253,7 +254,7 @@
       <a id="site-link" href="https://www.swansealabour.org/news" target="_blank" rel="noopener">View the website ↗</a>
       <span id="conn" class="conn">Not connected</span>
       <span id="site-state" class="conn" role="status"></span>
-      <span class="version">v4.0</span>
+      <span class="version">v4.1</span>
     </div>
   </div>
 </header>
@@ -617,21 +618,38 @@ const bytesToB64 = (buf) => {
 };
 
 const api = (repo, path) => `https://api.github.com/repos/${conn.owner}/${repo}/contents/${path}`;
+// v4.1: every request to GitHub goes through here. It gives up after a minute and a half instead
+// of waiting for ever, and says in plain words when GitHub can't be reached.
+async function ghFetch(url, init = {}) {
+  try { return await fetch(url, { ...init, cache: "no-store", signal: AbortSignal.timeout(90000) }); }
+  catch (e) {
+    throw new Error(`Could not reach GitHub (${e.name === "TimeoutError" ? "it took too long to answer" : "no connection"}). If you were saving, reload this page to see whether it went through before trying again.`);
+  }
+}
+// What GitHub said when it refused, with what to do about the answers that have a known cause.
+function ghError(status, message) {
+  const hint = status === 401 ? " The GitHub key saved in this browser is no longer accepted (it may have run out). Put a new one in on the Connect tab."
+    : status === 403 && /rate limit/i.test(message) ? " GitHub is asking us to slow down: wait a minute and try again."
+    : status === 403 ? " The GitHub key saved in this browser is not allowed to do this."
+    : "";
+  const text = `GitHub ${status}: ${message}`;
+  const err = new Error(hint ? text.replace(/\.?$/, ".") + hint : text);
+  err.status = status;
+  return err;
+}
 async function gh(repo, path, opts = {}) {
-  const res = await fetch(api(repo, path), {
+  const res = await ghFetch(api(repo, path), {
     ...opts,
     headers: { Authorization: `Bearer ${conn.token}`, Accept: "application/vnd.github+json", ...(opts.headers || {}) },
-    cache: "no-store",
   });
   if (res.status === 404 && !opts.method) return null;
-  if (!res.ok) throw new Error(`GitHub ${res.status}: ${(await res.json().catch(() => ({}))).message || res.statusText}`);
+  if (!res.ok) throw ghError(res.status, (await res.json().catch(() => ({}))).message || res.statusText);
   return res.json();
 }
 // Raw file bytes as base64, any size (works for private repositories).
 async function readRawB64(repo, path) {
-  const res = await fetch(api(repo, path), {
+  const res = await ghFetch(api(repo, path), {
     headers: { Authorization: `Bearer ${conn.token}`, Accept: "application/vnd.github.raw" },
-    cache: "no-store",
   });
   if (!res.ok) throw new Error(`GitHub ${res.status} reading ${path}`);
   return bytesToB64(await res.arrayBuffer());
@@ -659,16 +677,11 @@ async function writeB64(repo, path, b64, message) {
 // them. Now an action's files go to GitHub together, as one change that either all happens or
 // doesn't (GitHub's "git data" API: blobs, a tree, a commit, then move the branch to it).
 async function ghApi(repo, path, opts = {}) {
-  const res = await fetch(`https://api.github.com/repos/${conn.owner}/${repo}${path ? "/" + path : ""}`, {
+  const res = await ghFetch(`https://api.github.com/repos/${conn.owner}/${repo}${path ? "/" + path : ""}`, {
     ...opts,
     headers: { Authorization: `Bearer ${conn.token}`, Accept: "application/vnd.github+json", ...(opts.body && { "Content-Type": "application/json" }) },
-    cache: "no-store",
   });
-  if (!res.ok) {
-    const err = new Error(`GitHub ${res.status}: ${(await res.json().catch(() => ({}))).message || res.statusText}`);
-    err.status = res.status;
-    throw err;
-  }
+  if (!res.ok) throw ghError(res.status, (await res.json().catch(() => ({}))).message || res.statusText);
   return res.json();
 }
 const post = (body) => ({ method: "POST", body: JSON.stringify(body) });
@@ -691,6 +704,9 @@ async function commitFiles(repo, message, changes, guard) {
     const entry = { path: c.path, mode: "100644", type: "blob" };
     if (c.remove) entry.sha = null;
     else if (c.b64 != null) entry.sha = (await ghApi(repo, "git/blobs", post({ content: c.b64, encoding: "base64" }))).sha;
+    // A big text file (the story list is about 400 KB) is sent on its own, like a photo, so the
+    // request that lists the files stays small.
+    else if (c.text.length > 50000) entry.sha = (await ghApi(repo, "git/blobs", post({ content: c.text, encoding: "utf-8" }))).sha;
     else entry.content = c.text;
     entries.push(entry);
   }
@@ -703,7 +719,7 @@ async function commitFiles(repo, message, changes, guard) {
       await ghApi(repo, `git/refs/heads/${branchOf[repo]}`, { method: "PATCH", body: JSON.stringify({ sha: commit.sha, force: false }) });
       return;
     } catch (e) {
-      if (e.status !== 422 || attempt >= 4) throw e;
+      if ((e.status !== 422 && e.status !== 409) || attempt >= 4) throw e;
       const now = await headOf(repo);
       if (now.head === base.head) throw e;
       if (guard && guard.path) {
@@ -719,6 +735,8 @@ async function removalsIn(repo, folder, keep = new Set()) {
   const items = await gh(repo, folder);
   return (Array.isArray(items) ? items : []).filter((f) => f.type === "file" && !keep.has(f.path)).map((f) => ({ path: f.path, remove: true }));
 }
+// One file as a change that removes it, or nothing if it has already gone.
+const removalOf = async (repo, path) => ((await gh(repo, path)) ? [{ path, remove: true }] : []);
 // The published stories as they are on GitHub right now, with what commitFiles needs to notice
 // if they change before this window saves.
 async function readStories() {
@@ -862,13 +880,23 @@ async function saveSite(tx, articles, message, opts = {}) {
 }
 // Draws the Drafts and Published tabs again from what this window now holds, without reading
 // everything back from GitHub (until v4 every action ended with a full reload).
-function redraw() {
+// part: "drafts" or "published" when only that tab changed. The other tab is then left as it
+// is, so a story being edited there keeps what has been typed into it.
+function redraw(part) {
   state.drafts.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
   setCounts();
-  renderDrafts();
-  renderPublished();
+  if (part !== "published") renderDrafts();
+  if (part !== "drafts") renderPublished();
   checkWebsite();
 }
+// v4.1: one saving action at a time. A second click while the first is still saving is ignored,
+// so an impatient double click can't send a story to Facebook twice.
+let acting = false;
+const oneAtATime = (fn) => async (...args) => {
+  if (acting) return;
+  acting = true;
+  try { return await fn(...args); } finally { acting = false; }
+};
 
 // ---- Loading ----
 async function loadAll() {
@@ -978,7 +1006,9 @@ async function publishDrafts(drafts) {
   // Worked through from the bottom of the list up, so the story at the top ends up newest.
   for (const [i, d] of drafts.slice().reverse().entries()) {
     if (drafts.length > 1) setStatus(`Getting story ${i + 1} of ${drafts.length} ready…`);
-    const made = await storyFromDraft(d, articles);
+    let made;
+    try { made = await storyFromDraft(d, articles); }
+    catch (e) { throw new Error(`"${d.headline}" could not be got ready (${e.message}). Nothing was published.`); }
     files.push(...made.files);
     articles = [made.article, ...articles.filter((a) => a.id !== d.id)];
   }
@@ -988,7 +1018,7 @@ async function publishDrafts(drafts) {
   const ids = new Set(drafts.map((d) => d.id));
   try {
     const gone = [];
-    for (const d of drafts) gone.push({ path: d._path, remove: true }, ...(await removalsIn(conn.engine, `data/drafts/${d.id}`)));
+    for (const d of drafts) gone.push(...(await removalOf(conn.engine, d._path)), ...(await removalsIn(conn.engine, `data/drafts/${d.id}`)));
     await commitFiles(conn.engine, drafts.length === 1 ? `Published draft ${drafts[0].id}` : `Published ${drafts.length} drafts`, gone);
     state.drafts = state.drafts.filter((x) => !ids.has(x.id));
     return "";
@@ -1002,6 +1032,16 @@ async function publishReady() {
   if (!ready.length || !leaveEdits()) return;
   if (!confirm(`Publish these ${plural(ready.length, "story", "stories")} to the website now?\n\n${ready.map((d) => "• " + d.headline + (d.postSocial ? "  (also to Facebook, X and Instagram)" : "")).join("\n")}`)) return;
   try {
+    // Publish only what is saved on GitHub now: a story changed, published or rejected in
+    // another window since this page loaded stops the whole group, and the list is read again.
+    setStatus("Checking the ready stories…");
+    const saved = await Promise.all(ready.map((d) => readJson(conn.engine, d._path)));
+    const changed = ready.filter((d, i) => !saved[i] || saved[i].data.ready !== d.ready || saved[i].data.editedAt !== d.editedAt);
+    if (changed.length) {
+      await loadAll();
+      setStatus(`${changed.length === 1 ? `"${changed[0].headline}" has` : `${changed.length} of the ready stories have`} changed since this page loaded, so nothing was published. The list is up to date now: check it and try again.`, "err");
+      return;
+    }
     const after = draftAfter(ready.map((d) => d.id));
     const cleared = await publishDrafts(ready);
     state.selected = after;
@@ -1086,13 +1126,26 @@ async function showPreview(a, pics) {
 }
 
 // ---- Drafts ----
+// Reads everything from GitHub again, so drafts added since this page was opened show up, and
+// says what it found. (v4 no longer reloads after every action, so this is how to look.)
+async function checkForDrafts(button) {
+  if (!leaveEdits()) return;
+  const before = new Set(state.drafts.map((d) => d.id));
+  button.disabled = true;
+  try {
+    await loadAll();
+    const found = state.drafts.filter((d) => !before.has(d.id)).length;
+    setStatus(found ? `${plural(found, "new draft")} found.` : "No new drafts.", "ok");
+  } catch (e) { setStatus(e.message, "err"); button.disabled = false; }
+}
 function renderDrafts() {
   const root = $("#tab-drafts"); root.innerHTML = "";
   if (!imprintOk(state.config.data.imprint)) {
     root.append(el("p", { class: "banner", text: "Publishing is switched off until you add a real digital imprint in Settings (legally required on political material). Placeholder text such as XX does not count." }));
   }
   if (!state.drafts.length) {
-    root.append(el("div", { class: "empty" }, el("strong", { text: "No drafts waiting" }), el("span", { text: "New ones from Facebook and swansea.gov.uk are added each morning at 7am." })));
+    root.append(el("div", { class: "empty" }, el("strong", { text: "No drafts waiting" }), el("span", { text: "New ones from Facebook and swansea.gov.uk are added each morning at 7am." }),
+      el("button", { class: "secondary", onclick: oneAtATime((e) => checkForDrafts(e.currentTarget)) }, "Check for new drafts")));
     return;
   }
   if (!state.selected || !state.drafts.find((d) => d.id === state.selected)) state.selected = state.drafts[0].id;
@@ -1103,13 +1156,14 @@ function renderDrafts() {
         el("span", { class: "item-title", text: d.headline || d.sourceFile }),
         el("span", { class: "item-meta" },
           d.ready ? el("span", { class: "badge ready", text: "Ready" }) : null,
+          d.ready && d.postSocial ? el("span", { class: "badge", title: "Will also be posted to Facebook, X and Instagram", text: "+ social" }) : null,
           d.status === "needs-attention" ? el("span", { class: "badge warn", text: "Needs attention" }) : null,
           d.editedAt && !d.ready ? el("span", { class: "badge", text: "Edited" }) : null,
           el("span", { text: [(d.images || []).length ? plural(d.images.length, "photo") : "", d.sourceFile || "", d.createdAt ? shortDateTime(d.createdAt) : ""].filter(Boolean).join(" · ") }))))));
   const ready = state.drafts.filter((d) => d.ready);
-  const publishAll = ready.length ? el("button", { class: "primary rail-btn", onclick: async (e) => { const b = e.currentTarget; b.disabled = true; await publishReady(); b.disabled = false; } },
+  const publishAll = ready.length ? el("button", { class: "primary rail-btn", onclick: oneAtATime(async (e) => { const b = e.currentTarget; b.disabled = true; await publishReady(); b.disabled = false; }) },
     `Publish ${plural(ready.length, "ready story", "ready stories")}`) : null;
-  const refresh = el("button", { class: "secondary rail-btn", onclick: async () => { if (!leaveEdits()) return; try { await loadAll(); } catch (e) { setStatus(e.message, "err"); } } }, "Check for new drafts");
+  const refresh = el("button", { class: "secondary rail-btn", onclick: oneAtATime((e) => checkForDrafts(e.currentTarget)) }, "Check for new drafts");
   root.append(el("div", { class: "layout" },
     el("aside", { class: "rail" }, el("h2", { class: "rail-title" }, "Waiting", el("span", { class: "count hot", text: String(state.drafts.length) })), publishAll, list, refresh),
     storyEditor(state.drafts.find((d) => d.id === state.selected), "draft")));
@@ -1320,10 +1374,10 @@ function storyEditor(d, mode) {
     return out;
   };
 
-  const mainBtn = el("button", { class: "primary", onclick: isDraft ? publish : saveEdit }, isDraft ? "Publish to website" : "Save changes");
-  const saveBtn = isDraft ? el("button", { class: "secondary", onclick: () => saveDraft(false) }, "Save draft") : null;
+  const mainBtn = el("button", { class: "primary", onclick: oneAtATime(isDraft ? publish : saveEdit) }, isDraft ? "Publish to website" : "Save changes");
+  const saveBtn = isDraft ? el("button", { class: "secondary", onclick: oneAtATime(() => saveDraft(false)) }, "Save draft") : null;
   // v4: "ready" keeps the checked story in Drafts, to be published together with the others
-  const readyBtn = isDraft ? el("button", { class: "secondary", title: "Keeps it here, checked and ready, so several stories can be published together", onclick: () => saveDraft(true) }, d.ready ? "Save, still ready" : "Mark as ready") : null;
+  const readyBtn = isDraft ? el("button", { class: "secondary", title: "Keeps it here, checked and ready, so several stories can be published together", onclick: oneAtATime(() => saveDraft(true)) }, d.ready ? "Save, still ready" : "Mark as ready") : null;
   const previewBtn = el("button", { class: "secondary", type: "button", onclick: preview }, "Preview");
   // v2: says, beside the buttons, what is still needed before the main button will work
   const why = el("p", { class: "why", "aria-live": "polite" });
@@ -1411,7 +1465,7 @@ function storyEditor(d, mode) {
       state.drafts = state.drafts.map((x) => (x.id === d.id ? next : x));
       state.dirty = false;
       state.selected = after || d.id;
-      redraw();
+      redraw("drafts");
       setStatus(ready ? "Marked as ready. Publish the ready stories together with the button above the list." : "Draft saved. It is still waiting to be published.", "ok");
     } catch (e) { setStatus(e.message, "err"); working(false); }
   }
@@ -1453,7 +1507,7 @@ function storyEditor(d, mode) {
       await saveSite(tx, tx.data.articles.map((x) => (x.id === d.id ? article : x)), `Edit: ${article.headline}`, { touched: [d.id], files: [...files, ...unused] });
       state.dirty = false;
       state.editing = null;
-      redraw();
+      redraw("published");
       setStatus(previous.facebook
         ? "Saved. It will show on the website within a few minutes. This story has been sent to Facebook: if you changed the photo or headline, use \"Refresh Facebook preview\" so the post shows the change."
         : "Saved. It will show on the website within a few minutes.", "ok");
@@ -1465,11 +1519,11 @@ function storyEditor(d, mode) {
     try {
       setStatus("Rejecting…");
       const after = draftAfter([d.id]);
-      await commitFiles(conn.engine, `Rejected draft ${d.id}`, [{ path: d._path, remove: true }, ...(await removalsIn(conn.engine, `data/drafts/${d.id}`))]);
+      await commitFiles(conn.engine, `Rejected draft ${d.id}`, [...(await removalOf(conn.engine, d._path)), ...(await removalsIn(conn.engine, `data/drafts/${d.id}`))]);
       state.drafts = state.drafts.filter((x) => x.id !== d.id);
       state.dirty = false;
       state.selected = after;
-      redraw();
+      redraw("drafts");
       setStatus("Draft rejected.", "ok");
     } catch (e) { setStatus(e.message, "err"); working(false); }
   }
@@ -1536,7 +1590,7 @@ function storyEditor(d, mode) {
       el("div", { class: "row-btns" }, fbReset)) : null,
     el("div", { class: "checks confirm" }, el("strong", { text: isDraft ? "Before publishing, confirm" : "Before saving, confirm" }), factChecks, permission),
     el("div", { class: "actionbar" }, mainBtn, readyBtn, saveBtn, previewBtn,
-      isDraft ? el("button", { class: "secondary danger", onclick: reject }, "Reject")
+      isDraft ? el("button", { class: "secondary danger", onclick: oneAtATime(reject) }, "Reject")
         : el("button", { class: "secondary", onclick: () => { if (!leaveEdits()) return; state.editing = null; renderPublished(); } }, "Cancel"),
       why));
   // Anything typed or ticked in the form counts as an unsaved change, apart from the
@@ -1570,15 +1624,15 @@ function renderPublished() {
     return;
   }
   state.editing = null;
-  const rebuild = el("button", { class: "secondary", onclick: async () => {
+  const rebuild = el("button", { class: "secondary", onclick: oneAtATime(async () => {
     try {
       setStatus("Rebuilding…");
       const tx = await readStories();
       await saveSite(tx, tx.data.articles, "Rebuild sitemap, share pages and social feeds", { allShare: true });
-      redraw();
+      redraw("published");
       setStatus("Sitemap, share pages and the Facebook, X and Instagram feeds rebuilt.", "ok");
     } catch (e) { setStatus(e.message, "err"); }
-  } }, "Rebuild sitemap, share pages and social feeds");
+  }) }, "Rebuild sitemap, share pages and social feeds");
   const upkeep = el("div", { class: "card" }, el("h3", { class: "card-title", text: "Housekeeping" }),
     el("p", { class: "hint", text: "Writes the sitemap, the share pages and the Facebook, X and Instagram feeds again from the published stories." }),
     el("div", { class: "row-btns" }, rebuild));
@@ -1608,12 +1662,12 @@ function renderPublished() {
           a.facebook ? el("span", { class: "badge", text: "Sent to Facebook, X and Instagram " + new Date(a.facebook).toLocaleDateString("en-GB") }) : null)),
       el("div", { class: "story-actions" },
         el("button", { class: "secondary", onclick: () => { if (!leaveEdits()) return; state.editing = a.id; renderPublished(); window.scrollTo(0, 0); } }, "Edit"),
-        el("button", { class: "secondary", onclick: () => postToFacebook(a) }, a.facebook ? "Send to Facebook, X and Instagram again" : "Post to Facebook, X and Instagram"),
+        el("button", { class: "secondary", onclick: oneAtATime(() => postToFacebook(a)) }, a.facebook ? "Send to Facebook, X and Instagram again" : "Post to Facebook, X and Instagram"),
         fbToggle,
         el("button", { class: "secondary", onclick: () => togglePanel("social", () => socialImagePanel(a, fbHolder)) }, "Social image"),
         // Facebook keeps the photo and headline it saw first; its Sharing Debugger ("Scrape Again") refreshes them.
         a.facebook ? el("a", { class: "hint", href: debuggerUrl, target: "_blank", rel: "noopener", title: "Opens Facebook's Sharing Debugger. Click Scrape Again there after changing a sent story's photo or headline.", text: "Refresh Facebook preview ↗" }) : null,
-        el("button", { class: "secondary danger", onclick: () => unpublish(a) }, "Unpublish")),
+        el("button", { class: "secondary danger", onclick: oneAtATime(() => unpublish(a)) }, "Unpublish")),
       fbHolder);
     return { el: item, text: `${a.headline} ${(a.wards || []).join(" ")} ${a.topic || ""}`.toLowerCase() };
   });
@@ -1641,14 +1695,14 @@ function facebookTextEditor(a) {
         const { facebookText, ...rest } = x;
         return text ? { ...rest, facebookText: text } : rest;
       }), `Facebook text: ${a.headline}`, { touched: [a.id] });
-      redraw();
+      redraw("published");
       setStatus(text ? "Facebook text saved. It is used the next time this story is sent to Facebook." : "Facebook text reset to automatic.", "ok");
     } catch (e) { setStatus(e.message, "err"); }
   }
   return el("div", { class: "card" }, el("h3", { text: "Facebook post text" }), ta, hint,
     el("div", { class: "row-btns" },
-      el("button", { class: "primary", onclick: () => save(ta.value.trim() === auto ? "" : ta.value.trim()) }, "Save"),
-      el("button", { class: "secondary", onclick: () => save("") }, "Reset to automatic")));
+      el("button", { class: "primary", onclick: oneAtATime(() => save(ta.value.trim() === auto ? "" : ta.value.trim())) }, "Save"),
+      el("button", { class: "secondary", onclick: oneAtATime(() => save("")) }, "Reset to automatic")));
 }
 function newFacebookSend(id) {
   const sentAt = new Date().toISOString();
@@ -1682,7 +1736,7 @@ async function postToFacebook(a) {
       const { socialImage, ...rest } = x;
       return { ...rest, facebook: sent.facebook, facebookGuid: sent.facebookGuid, ...(sent.socialImage && { socialImage: sent.socialImage }) };
     }), `Send to Facebook and X: ${a.headline}`, { touched: [a.id], files });
-    redraw();
+    redraw("published");
     setStatus("Sent to the Facebook, X and Instagram feeds. Zapier will post it shortly.", "ok");
   } catch (e) { setStatus(e.message, "err"); }
 }
@@ -1713,6 +1767,10 @@ async function unpublish(a) {
   if (!confirm(`Take "${a.headline}" off the website?\n\nIt goes back to Drafts with its photos, so you can edit it and publish it again, or reject it there to delete it. Its photos and share preview are removed from the website.`)) return;
   try {
     setStatus("Moving the story back to Drafts…");
+    // Worked out from the story as it is on GitHub now, not as this page last saw it.
+    const tx = await readStories();
+    a = tx.data.articles.find((x) => x.id === a.id);
+    if (!a) throw new Error("This story is no longer on the website. Reload this page to see the list as it is now.");
     const now = new Date();
     const images = [], photoFiles = [];
     for (const [i, im] of imagesOf(a).entries()) {
@@ -1736,7 +1794,6 @@ async function unpublish(a) {
     };
     // The draft is saved first, so the story is never in neither place.
     await commitFiles(conn.engine, `Unpublished: ${a.headline}`, [...photoFiles, { path: draft._path, text: draftFile(draft) }]);
-    const tx = await readStories();
     const hadShare = !!(await gh(conn.site, `share/${a.id}.html`));
     const gone = [...(await removalsIn(conn.site, `images/${a.id}`)), ...(await removalsIn(conn.site, `social/${a.id}`))];
     await saveSite(tx, tx.data.articles.filter((x) => x.id !== a.id), `Unpublish: ${a.headline}`, { removed: hadShare ? [a.id] : [], files: gone });
@@ -1941,18 +1998,22 @@ function renderWards() {
       el("a", { href: new URL("/" + encodeURIComponent(state.wardSel), pageUrlOf(state.config)).href, target: "_blank", rel: "noopener", text: "View the ward page ↗" }))));
 
   const ward = JSON.parse(JSON.stringify(wards.find((w) => w.slug === state.wardSel)));
-  const pendingPhotos = new Map(); // councillor index -> base64
+  ward.councillors = ward.councillors || [];
+  ward.pledges = ward.pledges || [];
+  // A photo chosen but not saved yet. v4.1: kept with its councillor (until then it was kept by
+  // position in the list, so "Move up" or "Remove" could hand it to the wrong person).
+  const pendingPhotos = new Map(); // councillor -> base64
 
   // Councillors
   const peopleBox = el("div");
   function drawPeople() {
     peopleBox.innerHTML = "";
     ward.councillors.forEach((c, i) => {
-      const face = el("img", { class: "face", alt: "", src: pendingPhotos.has(i) ? "data:image/jpeg;base64," + pendingPhotos.get(i) : c.photo ? siteUrl(c.photo) : "" });
+      const face = el("img", { class: "face", alt: "", src: pendingPhotos.has(c) ? "data:image/jpeg;base64," + pendingPhotos.get(c) : c.photo ? siteUrl(c.photo) : "" });
       const file = el("input", { type: "file", accept: "image/*", style: "display:none" });
       file.addEventListener("change", async () => {
         if (!file.files[0]) return;
-        try { pendingPhotos.set(i, await squarePhoto(file.files[0])); drawPeople(); } catch (e) { setStatus(e.message, "err"); }
+        try { pendingPhotos.set(c, await squarePhoto(file.files[0])); drawPeople(); } catch (e) { setStatus(e.message, "err"); }
       });
       const f = (key, label, attrs = {}) => {
         const input = el("input", { type: "text", value: c[key] || "", ...attrs });
@@ -1969,7 +2030,7 @@ function renderWards() {
           el("label", { text: "About (optional; blank line between paragraphs)" }), bio,
           el("div", { class: "row-btns" },
             el("button", { class: "secondary", type: "button", onclick: () => { if (i > 0) { ward.councillors.splice(i - 1, 0, ward.councillors.splice(i, 1)[0]); drawPeople(); } } }, "Move up"),
-            el("button", { class: "secondary danger", type: "button", onclick: () => { if (confirm(`Remove ${c.name || "this councillor"} from ${ward.name}?`)) { ward.councillors.splice(i, 1); pendingPhotos.delete(i); drawPeople(); } } }, "Remove")))));
+            el("button", { class: "secondary danger", type: "button", onclick: () => { if (confirm(`Remove ${c.name || "this councillor"} from ${ward.name}?`)) { ward.councillors.splice(i, 1); pendingPhotos.delete(c); drawPeople(); } } }, "Remove")))));
     });
   }
   drawPeople();
@@ -2001,12 +2062,13 @@ function renderWards() {
 
   async function save() {
     try {
-      for (const [i, b64] of pendingPhotos) {
-        const c = ward.councillors[i]; if (!c) continue;
+      for (const [c, b64] of [...pendingPhotos]) {
+        if (!ward.councillors.includes(c)) continue;
         setStatus(`Uploading photo of ${c.name}…`);
         const path = `images/councillors/${slugify(c.name || "councillor")}-${Date.now().toString(36)}.jpg`;
         await writeB64(conn.site, path, b64, `Photo for ${c.name}`);
         c.photo = path;
+        pendingPhotos.delete(c); // so a second try after a failed save doesn't upload it again
       }
       setStatus("Saving…");
       const fresh = await readJson(conn.site, "wards.json");
