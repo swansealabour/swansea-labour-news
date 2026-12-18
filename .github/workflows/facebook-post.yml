@@ -32,7 +32,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      # Always start from the newest files, not the ones as they were when this run was asked for.
+      # Runs queue up behind each other, so an older copy can lack the record of what the run
+      # before it posted: the story was then posted twice and the record could not be saved.
       - uses: actions/checkout@v5
+        with:
+          ref: main
       - uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -233,7 +238,12 @@ jobs:
                 continue;
               }
               try { await postStory(page, item, state); posted++; }
-              catch (e) { problem(`${item.title}: ${e.message}`); }
+              catch (e) {
+                // Facebook's "you are posting too often" pause (code 368) clears by itself, so a story
+                // sent in the last six hours is quietly tried again next run instead of failing the run.
+                if (/\(code 368\b/.test(e.message) && Date.now() - item.sent < 6 * 60 * 60 * 1000) { log(`Facebook asked us to slow down, so this is left for the next run: ${item.title}`); posted++; }
+                else problem(`${item.title}: ${e.message}`);
+              }
             }
             if (plainLeft) log(`${plainLeft} ${plainLeft === 1 ? "story" : "stories"} without a headline image left alone${POST_PLAIN ? " (already in the feed before this first run)" : " (Zapier posts those)"}.`);
             if (!posted && !failed) log(MODE === "check" ? "Nothing would be posted right now." : "Nothing new to post.");
@@ -252,9 +262,18 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "facebook-post"
           git config user.email "facebook-post@users.noreply.github.com"
-          git commit -m "Record Facebook posts"
-          for attempt in 1 2 3 4; do
-            if git pull --rebase && git push; then exit 0; fi
-            sleep 5
+          # Only this workflow writes the record, and one run at a time, so this run's copy is the
+          # newest. Put it on top of whatever else has been published meanwhile and send it.
+          cp social/facebook-posted.json "$RUNNER_TEMP/facebook-posted.json"
+          git reset -q
+          for attempt in 1 2 3 4 5 6; do
+            git fetch -q origin main && git reset -q --hard origin/main || { sleep 10; continue; }
+            mkdir -p social && cp "$RUNNER_TEMP/facebook-posted.json" social/facebook-posted.json
+            git add social/facebook-posted.json
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -q -m "Record Facebook posts"
+            if git push -q origin HEAD:main; then exit 0; fi
+            sleep 10
           done
+          echo "::error::The record of what was posted could not be saved. Do not re-run this job: tell Claude, or the same story may be posted again."
           exit 1
