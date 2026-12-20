@@ -49,6 +49,8 @@ jobs:
           # "yes": stories without a headline image are posted here too (text with the link), so
           # the Zap "RSS to Facebook Page Post" must be switched off first.
           POST_PLAIN_STORIES: "no"
+          # A run you start by hand (Run workflow, "post") tries Facebook even while it has asked us to wait.
+          IGNORE_PAUSE: ${{ github.event_name == 'workflow_dispatch' && 'yes' || '' }}
         run: |
           cat > "$RUNNER_TEMP/facebook-post.mjs" <<'FBPOST_SCRIPT'
           // Posts new stories to the Swansea Labour Councillors Facebook Page. Runs on GitHub (see the
@@ -78,6 +80,11 @@ jobs:
           const POLL_MS = Number(process.env.POLL_MS ?? 20 * 1000);
           const GAP_MS = Number(process.env.GAP_MS ?? 4 * 60 * 1000); // pause between two new posts, so stories published together do not land on the Page at once
           const MAX_AGE_MS = 48 * 60 * 60 * 1000; // never post a story sent more than two days ago
+          // When Facebook says the Page is posting too often (code 368), nothing is tried again for this
+          // many hours: 2 after the first refusal, then 4, 8 and 12. Trying again sooner only gets refused
+          // again, and may keep the limit going. A run started by hand (Run workflow, "post") tries anyway.
+          const PAUSE_HOURS = [2, 4, 8, 12];
+          const IGNORE_PAUSE = /^(yes|true|on)$/i.test(process.env.IGNORE_PAUSE || "");
           const KEEP_MS = 90 * 24 * 60 * 60 * 1000;
           const NEEDED = ["pages_manage_posts", "pages_read_engagement", "pages_manage_engagement"];
 
@@ -211,9 +218,12 @@ jobs:
             const saved = await loadState();
             const firstRun = !saved;
             const state = saved || { note: "Stories this workflow has posted to the Facebook Page, or left alone. Written by the facebook-post workflow; do not edit.", page: page.name, items: {} };
-            // Stories in the repository's feed that the website is not showing yet: wait for it to catch up.
-            let wanted = [];
-            try { wanted = parseFeed(await readFile(REPO_FEED, "utf8")).filter((i) => !state.items[i.guid]).map((i) => i.guid); } catch {}
+            // The feed in the repository is the newest there is; the website's copy follows a minute or two
+            // behind. Stories in the repository's feed that the website is not showing yet: wait for it to
+            // catch up.
+            let repo = null;
+            try { repo = parseFeed(await readFile(REPO_FEED, "utf8")); } catch {}
+            const wanted = (repo || []).filter((i) => !state.items[i.guid]).map((i) => i.guid);
             let live = await liveFeed();
             for (let waited = 0; MODE === "post" && waited < WAIT_MS && wanted.some((g) => !live.some((i) => i.guid === g)); waited += POLL_MS) {
               if (!waited) log("Waiting for the website to publish the newest story…");
@@ -221,9 +231,18 @@ jobs:
               live = await liveFeed();
             }
 
-            const todo = live.filter((i) => { const r = state.items[i.guid]; return !r || (r.style === "image" && r.post_id && !r.comment_id && (r.comment_tries || 0) < 6); })
+            // A story still on the website but already gone from the repository has just been taken down
+            // in the news desk: it must not be posted. (19 December 2026: a run started by an unpublish
+            // tried to post the story that was being taken down.)
+            const stillWanted = (i) => !repo || repo.some((r) => r.guid === i.guid);
+            // A story put on record as plain that now has a headline image (it was taken down and put
+            // back) is looked at afresh.
+            if (!firstRun) for (const i of live) { const r = state.items[i.guid]; if (r && /^plain story/.test(r.left || "") && isHeadlineImage(i)) delete state.items[i.guid]; }
+            const todo = live.filter(stillWanted).filter((i) => { const r = state.items[i.guid]; return !r || (r.style === "image" && r.post_id && !r.comment_id && (r.comment_tries || 0) < 6); })
               .sort((a, b) => a.sent - b.sent);
-            let plainLeft = 0, posted = 0, lastNew = 0;
+            let plainLeft = 0, posted = 0, lastNew = 0, waiting = 0;
+            let paused = MODE === "post" && !IGNORE_PAUSE && !!state.pause && Date.parse(state.pause.until) > Date.now();
+            if (paused) log(`Facebook asked the Page to slow down, so nothing is posted until ${state.pause.until}.`);
             for (const item of todo) {
               const started = !!state.items[item.guid];
               const leave = (why, say) => { state.items[item.guid] = { at: new Date().toISOString(), title: item.title, left: why }; if (say) log(`${say}: ${item.title}`); };
@@ -231,9 +250,14 @@ jobs:
               // post them too. Even then, the ones already in the feed on the first run are left alone,
               // because Zapier has posted them.
               if (!isHeadlineImage(item) && (!POST_PLAIN || firstRun)) { leave("plain story, not posted here"); plainLeft++; continue; }
-              if (!started && Date.now() - item.sent > MAX_AGE_MS) { leave("sent more than two days ago", "Left out (sent more than two days ago)"); continue; }
+              if (!started && Date.now() - item.sent > MAX_AGE_MS) {
+                leave("sent more than two days ago", "Left out (sent more than two days ago)");
+                if (state.pause && isHeadlineImage(item)) problem(`"${item.title}" was not posted: Facebook kept asking the Page to slow down for two days. Use "Send again" in the news desk if it should still go out.`);
+                continue;
+              }
               const style = isHeadlineImage(item) ? "headline image, link in the first comment" : "link in the post";
               if (MODE === "check") { log(`Would post (${style}): ${item.title}`); posted++; continue; }
+              if (paused) { waiting++; continue; }
               if (!started && isHeadlineImage(item) && !(await isLive(item.image) && await isLive(item.link))) {
                 log(`Not on the website yet, so left for the next run: ${item.title}`);
                 continue;
@@ -242,16 +266,28 @@ jobs:
                 log(`Waiting a few minutes before the next post, so they do not all land at once…`);
                 await sleep(lastNew + GAP_MS - Date.now());
               }
-              try { await postStory(page, item, state); posted++; if (!started) lastNew = Date.now(); }
+              try {
+                await postStory(page, item, state); posted++; if (!started) lastNew = Date.now();
+                if (state.pause) { delete state.pause; log("Facebook is accepting posts again."); }
+              }
               catch (e) {
-                // Facebook's "you are posting too often" pause (code 368) clears by itself, so a story
-                // sent in the last six hours is quietly tried again next run instead of failing the run.
-                if (/\(code 368\b/.test(e.message) && Date.now() - item.sent < 6 * 60 * 60 * 1000) { log(`Facebook asked us to slow down, so this is left for the next run: ${item.title}`); posted++; }
+                // Facebook's "you are posting too often" limit (code 368) clears by itself, but it can take
+                // most of a day. It is not a failure: the story stays waiting, the wait is written on the
+                // record (the news desk shows it), and no run tries again until the wait is over.
+                if (/\(code 368\b/.test(e.message)) {
+                  const tries = ((state.pause && state.pause.tries) || 0) + 1;
+                  const hours = PAUSE_HOURS[Math.min(tries, PAUSE_HOURS.length) - 1];
+                  state.pause = { since: (state.pause && state.pause.since) || new Date().toISOString(), tries, until: new Date(Date.now() + hours * 3600 * 1000).toISOString(), said: e.message.slice(0, 300) };
+                  log(`Facebook asked the Page to slow down. Nothing more is tried for ${hours} hours. Waiting: ${item.title}`);
+                  log(`  What Facebook said: ${e.message}`);
+                  paused = true; waiting++;
+                }
                 else problem(`${item.title}: ${e.message}`);
               }
             }
+            if (waiting) log(`${waiting} ${waiting === 1 ? "story is" : "stories are"} waiting for Facebook.`);
             if (plainLeft) log(`${plainLeft} ${plainLeft === 1 ? "story" : "stories"} without a headline image left alone${POST_PLAIN ? " (already in the feed before this first run)" : " (Zapier posts those)"}.`);
-            if (!posted && !failed) log(MODE === "check" ? "Nothing would be posted right now." : "Nothing new to post.");
+            if (!posted && !waiting && !failed) log(MODE === "check" ? "Nothing would be posted right now." : "Nothing new to post.");
             if (MODE === "post") await saveState(state);
           }
 
