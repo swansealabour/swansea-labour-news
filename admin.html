@@ -254,7 +254,7 @@
       <a id="site-link" href="https://www.swansealabour.org/news" target="_blank" rel="noopener">View the website ↗</a>
       <span id="conn" class="conn">Not connected</span>
       <span id="site-state" class="conn" role="status"></span>
-      <span class="version">v4.1</span>
+      <span class="version">v4.2</span>
     </div>
   </div>
 </header>
@@ -427,6 +427,62 @@ async function checkWebsite(full = true) {
   } catch { web.copy = null; }
   const pending = paintLive();
   if (web.copy && pending && web.checks++ < 60) web.timer = setTimeout(() => checkWebsite(false), 30000);
+}
+
+// ---- v4.2: what really happened on Facebook ----
+// The Facebook job keeps a record of every story it has posted, left alone, or is still waiting
+// to post (social/facebook-posted.json on the news site). Reading it lets the news desk say what
+// happened to a story, not only that it was sent. This only reads: nothing is saved.
+const fb = { items: null, pause: null, timer: null, checks: 0 };
+const fbPaused = () => !!(fb.pause && Date.parse(fb.pause.until) > Date.now());
+// null when there is nothing to say (not sent, a plain story that Zapier posts, or no record read)
+function facebookState(a) {
+  if (!a.facebook || !fb.items) return null;
+  const rec = fb.items[a.facebookGuid || a.id];
+  if (rec && rec.post_id) {
+    return { kind: "ok", text: rec.style === "image" && !rec.comment_id ? "On Facebook (the link comment is still to come)" : "On Facebook", title: "Posted " + shortDateTime(rec.at) };
+  }
+  // (A story recorded as plain that has a headline image is one the job will look at again.)
+  if (rec && rec.left && !(/^plain story/.test(rec.left) && a.socialImage)) {
+    if (/^plain story/.test(rec.left)) return null;
+    if (/two days/.test(rec.left)) return { kind: "bad", text: "Not posted to Facebook", title: "It waited more than two days, so it was left out. Use \"Send again\" if it should still go out." };
+    return { kind: "ok", text: "On Facebook", title: rec.left };
+  }
+  if (!a.socialImage) return null;
+  if (Date.now() - Date.parse(a.facebook) > 48 * 3600 * 1000) return { kind: "bad", text: "Not posted to Facebook", title: "It was sent more than two days ago and never went up. Use \"Send again\" if it should still go out." };
+  if (fbPaused()) return { kind: "wait", text: "Waiting: Facebook asked the Page to slow down", title: "Next try after " + shortDateTime(fb.pause.until) + ". It then carries on by itself." };
+  return { kind: "wait", text: "On its way to Facebook", title: "Usually within about 15 minutes of the story reaching the website." };
+}
+// Fills in the Facebook marker on every story, and the line above the Published list while
+// Facebook has the Page on hold. Returns how many stories are still waiting.
+function paintFacebook() {
+  const byId = new Map(((state.published && state.published.data.articles) || []).map((a) => [a.id, a]));
+  let waiting = 0;
+  for (const m of document.querySelectorAll("[data-fb]")) {
+    const a = byId.get(m.dataset.fb);
+    const st = a ? facebookState(a) : null;
+    m.textContent = st ? st.text : "";
+    m.title = st ? st.title || "" : "";
+    m.className = !st ? "" : st.kind === "ok" ? "live" : "badge warn";
+    if (st && st.kind === "wait") waiting++;
+  }
+  const note = $("#fb-note");
+  if (note) note.textContent = fbPaused()
+    ? `Facebook has asked the Page to slow down, so nothing new is being posted there for now. The next try is after ${shortDateTime(fb.pause.until)}, and it carries on by itself from there. X and Instagram are not affected.`
+    : "";
+  return waiting;
+}
+async function checkFacebook(fresh = true) {
+  clearTimeout(fb.timer);
+  if (fresh) fb.checks = 0;
+  try {
+    const r = await fetch(siteUrl("social/facebook-posted.json") + "?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error("no record");
+    const data = await r.json();
+    fb.items = data.items || {};
+    fb.pause = data.pause || null;
+  } catch { fb.items = null; fb.pause = null; }
+  if (paintFacebook() && fb.checks++ < 40) fb.timer = setTimeout(() => checkFacebook(false), 60000);
 }
 
 // A finished or failed message stays under the tabs until the next action. Clicking it puts it away.
@@ -888,6 +944,7 @@ function redraw(part) {
   if (part !== "published") renderDrafts();
   if (part !== "drafts") renderPublished();
   checkWebsite();
+  checkFacebook();
 }
 // v4.1: one saving action at a time. A second click while the first is still saving is ignored,
 // so an impatient double click can't send a story to Facebook twice.
@@ -926,6 +983,7 @@ async function loadAll() {
   if (!state.dirty) { renderDrafts(); renderPublished(); }
   renderWards(); renderMap(); renderSettings();
   checkWebsite(); // v2: fills in the "live on the website" markers when the answer comes back
+  checkFacebook(); // v4.2: and what the Facebook job has done with each story
 }
 // Unsaved changes in the story editor: ask before leaving them behind.
 function leaveEdits() {
@@ -992,7 +1050,14 @@ async function storyFromDraft(d, existing) {
     Object.assign(article, newFacebookSend(d.id));
     if (imageStyleOn(state.config)) files.push(await headlineImageFile(article, used[0] ? await imageFromB64(used[0].b64) : null));
   }
-  else if (d.sent && d.sent.facebook) Object.assign(article, facebookFields(d.sent));
+  else if (d.sent && d.sent.facebook) {
+    Object.assign(article, facebookFields(d.sent));
+    // v4.2: it was sent with a headline image, which came off the website with the story. It is
+    // made again at the same address, so the story goes back into the feeds as it was: Facebook
+    // then still posts it if it had not got to it yet. (Until 4.2 the image was lost here, and
+    // the Facebook job took the story for a plain one and never posted it.)
+    if (d.sent.socialImage) files.push(await headlineImageFile(article, used[0] ? await imageFromB64(used[0].b64) : null));
+  }
   return { article, files };
 }
 // Publishes one draft or several: one save to the website (stories, photos, share pages, feeds,
@@ -1336,11 +1401,14 @@ function storyEditor(d, mode) {
   const prevPublished = isDraft ? articles.find((a) => a.id === d.id) : null;
   const alreadySent = !!(prevPublished && prevPublished.facebook);
   const sentBefore = !alreadySent && d.sent && d.sent.facebook;
+  // v4.2: sent with a headline image, and the Facebook job's record has no post for it
+  const sentRec = sentBefore && fb.items ? fb.items[d.sent.facebookGuid || d.id] : null;
+  const neverOnFacebook = !!(sentBefore && d.sent.socialImage && fb.items && !(sentRec && (sentRec.post_id || (sentRec.left && !/^plain story|two days/.test(sentRec.left)))));
   const facebookBox = el("input", { type: "checkbox", checked: alreadySent || !!d.postSocial, disabled: alreadySent });
   const facebook = el("label", { class: "tick" }, facebookBox, alreadySent
     ? "Already sent to the Swansea Labour Councillors Facebook page and X."
     : sentBefore
-      ? `This story was sent to Facebook, X and Instagram before, on ${new Date(d.sent.facebook).toLocaleDateString("en-GB")}. Tick to post it again.`
+      ? `This story was sent to Facebook, X and Instagram before, on ${new Date(d.sent.facebook).toLocaleDateString("en-GB")}${neverOnFacebook ? ", but Facebook has not posted it. Left unticked, Facebook still posts it if that was less than two days ago. Tick to send it afresh to all three." : ". Tick to post it again."}`
       : "Also post to the Swansea Labour Councillors Facebook page, X and Instagram (usually appears within about 15 minutes).");
   // What Zapier will post: the summary plus hashtags, refreshed as the story changes until the
   // text is edited by hand. Only an edited text is saved with the story (facebookText).
@@ -1633,9 +1701,10 @@ function renderPublished() {
       setStatus("Sitemap, share pages and the Facebook, X and Instagram feeds rebuilt.", "ok");
     } catch (e) { setStatus(e.message, "err"); }
   }) }, "Rebuild sitemap, share pages and social feeds");
+  const tidy = el("button", { class: "secondary", onclick: oneAtATime(tidyDraftPhotos) }, "Tidy leftover draft photos");
   const upkeep = el("div", { class: "card" }, el("h3", { class: "card-title", text: "Housekeeping" }),
-    el("p", { class: "hint", text: "Writes the sitemap, the share pages and the Facebook, X and Instagram feeds again from the published stories." }),
-    el("div", { class: "row-btns" }, rebuild));
+    el("p", { class: "hint", text: "Rebuild writes the sitemap, the share pages and the Facebook, X and Instagram feeds again from the published stories. Tidy removes photos in the drafts store that belong to no draft (left by saves that stopped half way in older versions)." }),
+    el("div", { class: "row-btns" }, rebuild, tidy));
   if (!list.length) { root.append(el("div", { class: "empty" }, el("strong", { text: "Nothing published yet" })), upkeep); return; }
   // v2: one card per story, with a search box, in place of the table. Same buttons as before.
   const rows = list.map((a) => {
@@ -1658,6 +1727,7 @@ function renderPublished() {
         el("div", { class: "story-meta" },
           el("span", { text: shortDate(a.date) }),
           el("span", { "data-live": a.id }),
+          a.facebook ? el("span", { "data-fb": a.id }) : null,
           (a.wards || []).length ? el("span", { text: a.wards.join(", ") }) : null,
           a.facebook ? el("span", { class: "badge", text: "Sent to Facebook, X and Instagram " + new Date(a.facebook).toLocaleDateString("en-GB") }) : null)),
       el("div", { class: "story-actions" },
@@ -1674,8 +1744,32 @@ function renderPublished() {
   const find = searchBox("Search published stories by headline or ward", rows, "story", "stories");
   root.append(el("div", { class: "toolbar" }, find.input, find.shown),
     el("p", { class: "hint", id: "live-note", role: "status" }),
+    el("p", { class: "hint", id: "fb-note", role: "status" }),
     el("ul", { class: "stories" }, rows.map((r) => r.el)), upkeep);
   paintLive();
+  paintFacebook();
+}
+// v4.2: photo folders in the drafts store that have no draft. Versions before 4 saved one file at
+// a time, so a save that stopped half way could leave a draft's photos behind. A new draft's
+// photos arrive a few seconds before the draft itself, so a folder only counts as left over once
+// nothing has touched it for an hour.
+async function tidyDraftPhotos() {
+  try {
+    setStatus("Looking for leftover photos…");
+    const dir = await gh(conn.engine, "data/drafts");
+    const items = Array.isArray(dir) ? dir : [];
+    const drafts = new Set(items.filter((f) => f.type === "file" && f.name.endsWith(".json")).map((f) => f.name.slice(0, -5)));
+    const gone = [];
+    for (const f of items.filter((x) => x.type === "dir" && !drafts.has(x.name))) {
+      const last = await ghApi(conn.engine, `commits?path=${encodeURIComponent(f.path)}&per_page=1`);
+      const when = last[0] && Date.parse(last[0].commit.committer.date);
+      if (when && Date.now() - when > 3600 * 1000) gone.push(...(await removalsIn(conn.engine, f.path)));
+    }
+    if (!gone.length) { setStatus("Nothing to tidy: every photo in the drafts store belongs to a draft.", "ok"); return; }
+    if (!confirm(`Remove ${plural(gone.length, "leftover photo")} from the drafts store? They belong to no draft, and published stories keep their own copies.`)) { setStatus("", "idle"); return; }
+    await commitFiles(conn.engine, "Tidy leftover draft photos", gone);
+    setStatus(`${plural(gone.length, "leftover photo")} removed.`, "ok");
+  } catch (e) { setStatus(e.message, "err"); }
 }
 // Edits the text Zapier posts for one published story. Saving the automatic text unchanged
 // clears any custom text, so later edits to the summary flow through again.
@@ -1737,7 +1831,7 @@ async function postToFacebook(a) {
       return { ...rest, facebook: sent.facebook, facebookGuid: sent.facebookGuid, ...(sent.socialImage && { socialImage: sent.socialImage }) };
     }), `Send to Facebook and X: ${a.headline}`, { touched: [a.id], files });
     redraw("published");
-    setStatus("Sent to the Facebook, X and Instagram feeds. Zapier will post it shortly.", "ok");
+    setStatus("Sent to the Facebook, X and Instagram feeds. Posts usually appear within about 15 minutes; the story's line in this list says when Facebook has it.", "ok");
   } catch (e) { setStatus(e.message, "err"); }
 }
 // What an unpublished story's share page becomes, so old links from Facebook and X land on
@@ -1789,7 +1883,7 @@ async function unpublish(a) {
       wards: a.wards || [], images, ward_quotes: [], originalDate: a.date,
       ...(a.topic && { topic: a.topic }),
       ...(a.facebookText && { facebookText: a.facebookText }),
-      ...(a.facebook && { sent: facebookFields(a) }),
+      ...(a.facebook && { sent: { ...facebookFields(a), ...(a.socialImage && { socialImage: true }) } }),
       _path: `data/drafts/${a.id}.json`,
     };
     // The draft is saved first, so the story is never in neither place.
@@ -1798,6 +1892,7 @@ async function unpublish(a) {
     const gone = [...(await removalsIn(conn.site, `images/${a.id}`)), ...(await removalsIn(conn.site, `social/${a.id}`))];
     await saveSite(tx, tx.data.articles.filter((x) => x.id !== a.id), `Unpublish: ${a.headline}`, { removed: hadShare ? [a.id] : [], files: gone });
     state.drafts = [draft, ...state.drafts.filter((x) => x.id !== a.id)];
+    state.selected = draft.id; // v4.2: it is the one showing when you go to Drafts
     redraw();
     setStatus("Taken off the website and put back in Drafts.", "ok");
   } catch (e) { setStatus(e.message, "err"); }
