@@ -2,6 +2,8 @@
 # A story sent with a headline image is posted as the image and text, with the article link added
 # as the first comment. Stories without a headline image are left for Zapier (see POST_PLAIN_STORIES).
 # It runs whenever the feed changes, and every half hour as a safety net.
+# A run waits until the story is open on www.swansealabour.org before posting it, usually 5 to 7
+# minutes, so a run that seems to be doing nothing is normal.
 # The access key is the repository secret FACEBOOK_PAGE_TOKEN (see FACEBOOK-SETUP.md).
 # To test the key without posting anything: Actions > Post to Facebook > Run workflow > "check".
 name: Post to Facebook
@@ -30,7 +32,7 @@ concurrency:
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       # Always start from the newest files, not the ones as they were when this run was asked for.
       # Runs queue up behind each other, so an older copy can lack the record of what the run
@@ -62,6 +64,8 @@ jobs:
           //   - a plain story (sent the old way, no headline image): left alone, because the Zap
           //     "RSS to Facebook Page Post" posts those. With POST_PLAIN_STORIES set to "yes" it posts
           //     them too, as text with the link, and that Zap must then be switched off.
+          // A new story is only posted once its own page is open on the main website, because that is where
+          // the link in the comment ends up (see OPEN_WAIT_MS).
           // What it has done is recorded in social/facebook-posted.json, so nothing is posted twice. The access key comes from the repository secret FACEBOOK_PAGE_TOKEN and is never
           // printed. It can be the Page's own key, or the key of a business "system user" that has been
           // given the Page: in that case the Page's key is looked up from it on every run.
@@ -70,6 +74,7 @@ jobs:
 
           const GRAPH = (process.env.GRAPH_URL || "https://graph.facebook.com").replace(/\/+$/, "");
           const SITE = (process.env.SITE_URL || "https://news.swansealabour.org").replace(/\/+$/, "");
+          const WEBSITE = (process.env.WEBSITE_URL || "https://www.swansealabour.org").replace(/\/+$/, "");
           const STATE_PATH = process.env.STATE_PATH || "social/facebook-posted.json";
           const REPO_FEED = process.env.REPO_FEED || "feed.xml";
           const MODE = process.env.MODE === "check" ? "check" : "post";
@@ -78,6 +83,15 @@ jobs:
           const PAGE_WANTED = (process.env.FACEBOOK_PAGE || "Swansea Labour Councillors").trim(); // name or ID, used when the key covers several Pages
           const WAIT_MS = Number(process.env.WAIT_MS ?? 12 * 60 * 1000); // how long to wait for the website to catch up
           const POLL_MS = Number(process.env.POLL_MS ?? 20 * 1000);
+          // The link goes to a share page on the news site, which is up within a minute, and that sends people
+          // on to the story's page on the main website, which only opens once the website has rebuilt: 5 to 7
+          // minutes after publishing. Until 22 December 2026 the post went out in between, so its link opened
+          // "Page not found". The wait is done inside the run, not left to the next one, because GitHub's timer
+          // for this job can be hours late. It is long enough for the website's first few tries at a rebuild.
+          const OPEN_WAIT_MS = Number(process.env.OPEN_WAIT_MS ?? 40 * 60 * 1000);
+          // If the website will not say whether the page is open (it is down, or it turns GitHub's computers
+          // away), the story goes out this long after it was published: by then the page is normally open.
+          const UNSURE_MS = Number(process.env.UNSURE_MS ?? 15 * 60 * 1000);
           const GAP_MS = Number(process.env.GAP_MS ?? 4 * 60 * 1000); // pause between two new posts, so stories published together do not land on the Page at once
           const MAX_AGE_MS = 48 * 60 * 60 * 1000; // never post a story sent more than two days ago
           // When Facebook says the Page is posting too often (code 368), nothing is tried again for this
@@ -127,12 +141,28 @@ jobs:
           }
           const isLive = async (url) => { try { return (await fetch(url, { method: "HEAD", cache: "no-store", signal: timeout() })).ok; } catch { return false; } };
 
+          // The story's own page on the main website: .../share/ID.html leads to .../news/ID.
+          const pageOf = (item) => { const m = /\/share\/([^/?#]+)\.html(?:[?#]|$)/.exec(item.link); return m ? `${WEBSITE}/news/${m[1]}` : ""; };
+          // "open"; "shut" (the website says there is no such page, so it has not rebuilt yet); or "unsure"
+          // (no answer, or one that says nothing about the page). Only a plain "no such page" holds a story back.
+          async function pageState(item) {
+            const page = pageOf(item);
+            if (!page) return "open";
+            try {
+              const res = await fetch(`${page}?t=${Date.now()}`, { method: "HEAD", cache: "no-store", signal: timeout() });
+              if (res.ok) return "open";
+              return res.status === 404 || res.status === 410 ? "shut" : "unsure";
+            } catch { return "unsure"; }
+          }
+
           async function loadState() {
             try { return JSON.parse(await readFile(STATE_PATH, "utf8")); } catch { return null; }
           }
           async function saveState(state) {
             const cutoff = Date.now() - KEEP_MS;
             for (const [guid, rec] of Object.entries(state.items)) if (Date.parse(rec.at || 0) < cutoff) delete state.items[guid];
+            for (const [guid, at] of Object.entries(state.late || {})) if (state.items[guid] || !(Date.parse(at) >= cutoff)) delete state.late[guid];
+            if (state.late && !Object.keys(state.late).length) delete state.late;
             await mkdir(dirname(STATE_PATH), { recursive: true });
             await writeFile(STATE_PATH, JSON.stringify(state, null, 2) + "\n");
           }
@@ -243,7 +273,53 @@ jobs:
             let plainLeft = 0, posted = 0, lastNew = 0, waiting = 0;
             let paused = MODE === "post" && !IGNORE_PAUSE && !!state.pause && Date.parse(state.pause.until) > Date.now();
             if (paused) log(`Facebook asked the Page to slow down, so nothing is posted until ${state.pause.until}.`);
-            for (const item of todo) {
+            if (MODE === "check" && live.length) {
+              const answer = await pageState(live[0]);
+              log(answer === "unsure" ? `The website would not tell this job whether a story is open, so new stories go out ${Math.round(UNSURE_MS / 60000)} minutes after publishing.`
+                : `The website answers this job. The newest story is ${answer === "open" ? "open" : "not open"} there: ${live[0].title}`);
+            }
+
+            // Hands over the stories one at a time, oldest first, each once its page is open on the main
+            // website. One that is not open yet does not hold up the others. What is still not open when the
+            // time is up ends in `shut`.
+            const shut = [], gone = new Map();
+            const canGo = async (item) => {
+              if (gone.has(item.guid)) return false;
+              // nothing to wait for: only listing, on hold, half done already, too old, or Zapier's to post
+              if (MODE === "check" || paused || state.items[item.guid] || Date.now() - item.sent > MAX_AGE_MS) return true;
+              if (!isHeadlineImage(item) && (!POST_PLAIN || firstRun)) return true;
+              const page = await pageState(item);
+              if (page === "unsure" && Date.now() - item.sent >= UNSURE_MS) { log(`The website would not say whether this story is open. It was published long enough ago, so it goes out: ${item.title}`); return true; }
+              return page === "open";
+            };
+            async function* inTurn(list) {
+              let left = [...list], until = 0;
+              while (left.length) {
+                let i = 0;
+                while (i < left.length && !(await canGo(left[i]))) i++;
+                if (i < left.length) { yield left.splice(i, 1)[0]; continue; }
+                if (!until) { until = Date.now() + OPEN_WAIT_MS; log(`Waiting for the website to open ${left.length === 1 ? "the story" : left.length + " stories"}…`); }
+                if (Date.now() >= until) break;
+                await sleep(POLL_MS);
+                // A story can be edited or taken down in the news desk while it waits. Use its newest text, and
+                // drop it once the feed has been without it three times running (one miss can be an old copy).
+                try {
+                  const now = await liveFeed();
+                  left = left.map((item) => {
+                    const newest = now.find((i) => i.guid === item.guid);
+                    if (newest) gone.delete(item.guid); else gone.set(item.guid, (gone.get(item.guid) || 0) + 1);
+                    return newest || item;
+                  }).filter((item) => {
+                    if ((gone.get(item.guid) || 0) < 3) return true;
+                    log(`Taken down while it was waiting, so not posted: ${item.title}`);
+                    return false;
+                  });
+                } catch {} // the feed could not be read this time: carry on with what we have
+              }
+              shut.push(...left);
+            }
+
+            for await (const item of inTurn(todo)) {
               const started = !!state.items[item.guid];
               const leave = (why, say) => { state.items[item.guid] = { at: new Date().toISOString(), title: item.title, left: why }; if (say) log(`${say}: ${item.title}`); };
               // Plain stories (no headline image) are Zapier's job unless this workflow has been told to
@@ -252,7 +328,8 @@ jobs:
               if (!isHeadlineImage(item) && (!POST_PLAIN || firstRun)) { leave("plain story, not posted here"); plainLeft++; continue; }
               if (!started && Date.now() - item.sent > MAX_AGE_MS) {
                 leave("sent more than two days ago", "Left out (sent more than two days ago)");
-                if (state.pause && isHeadlineImage(item)) problem(`"${item.title}" was not posted: Facebook kept asking the Page to slow down for two days. Use "Send again" in the news desk if it should still go out.`);
+                if ((state.late || {})[item.guid]) problem(`"${item.title}" was not posted: its page on the website did not open in two days. Once it is open, use "Send again" in the news desk if it should still go out.`);
+                else if (state.pause && isHeadlineImage(item)) problem(`"${item.title}" was not posted: Facebook kept asking the Page to slow down for two days. Use "Send again" in the news desk if it should still go out.`);
                 continue;
               }
               const style = isHeadlineImage(item) ? "headline image, link in the first comment" : "link in the post";
@@ -285,9 +362,17 @@ jobs:
                 else problem(`${item.title}: ${e.message}`);
               }
             }
+            // The website is stuck. Say so once, by failing the run (GitHub sends an email). Later runs keep
+            // trying quietly, and post the story when its page opens.
+            for (const item of shut) {
+              const told = (state.late || {})[item.guid];
+              if (!told) state.late = { ...state.late, [item.guid]: new Date().toISOString() };
+              const say = `"${item.title}" is not on Facebook yet: its page on the website was still not open ${Math.round((Date.now() - item.sent) / 60000)} minutes after it was published.`;
+              if (told) log(say); else problem(`${say} It goes out by itself at the next run after the page opens. The website itself needs looking at.`);
+            }
             if (waiting) log(`${waiting} ${waiting === 1 ? "story is" : "stories are"} waiting for Facebook.`);
             if (plainLeft) log(`${plainLeft} ${plainLeft === 1 ? "story" : "stories"} without a headline image left alone${POST_PLAIN ? " (already in the feed before this first run)" : " (Zapier posts those)"}.`);
-            if (!posted && !waiting && !failed) log(MODE === "check" ? "Nothing would be posted right now." : "Nothing new to post.");
+            if (!posted && !waiting && !shut.length && !failed) log(MODE === "check" ? "Nothing would be posted right now." : "Nothing new to post.");
             if (MODE === "post") await saveState(state);
           }
 
