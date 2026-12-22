@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-07",
+  "updated": "2026-12-22",
   "projects": [
     {
       "id": "chestnut-avenue-to-be-resurfaced-west-cross",
@@ -72,8 +72,8 @@
       "theme": "Roads",
       "status": "Planned",
       "summary": "Due to be resurfaced by 2027.",
-      "lat": 51.66903,
-      "lng": -4.04613,
+      "lat": 51.66852,
+      "lng": -4.0482,
       "ward": "Gorseinon & Penyrheol",
       "councilWard": "Gorseinon and Penyrheol",
       "source": {
@@ -446,6 +446,150 @@
       "councilWard": "Clydach",
       "source": {
         "name": "Swansea Council resurfacing programme",
+        "url": ""
+      }
+    },
+    {
+      "id": "loughor-rfc-solar-panels",
+      "title": "Solar panels for Loughor RFC",
+      "date": "FY2026-27",
+      "theme": "Sport and leisure",
+      "status": "Planned",
+      "summary": "Awarded £24,216 from the council's Rural Renewable Energy Grant for solar panels and battery storage at the clubhouse, which also hosts community groups, veterans and a weekly foodbank.",
+      "lat": 51.66504,
+      "lng": -4.0528,
+      "ward": "Llwchwr",
+      "councilWard": "Llwchwr",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/GreenBoost"
+      }
+    },
+    {
+      "id": "pontarddulais-scouts-solar-panels",
+      "title": "Solar panels for Pontarddulais Scouts",
+      "date": "FY2026-27",
+      "theme": "Community",
+      "status": "Planned",
+      "summary": "The 4th Lliw Valley Scout Group has been awarded £13,382 from the council's Rural Renewable Energy Grant for solar panels, battery storage and LED lighting.",
+      "lat": 51.715214,
+      "lng": -4.040462,
+      "ward": "Pontarddulais",
+      "councilWard": "Pontarddulais",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/GreenBoost"
+      }
+    },
+    {
+      "id": "forge-fach-solar-panels",
+      "title": "Solar panels for Forge Fach, Clydach",
+      "date": "FY2026-27",
+      "theme": "Community",
+      "status": "Planned",
+      "summary": "Clydach Community Council has been awarded £14,749 from Swansea Council's Rural Renewable Energy Grant for solar panels and battery storage at the Forge Fach Resource Centre.",
+      "lat": 51.69526,
+      "lng": -3.89917,
+      "ward": "",
+      "councilWard": "Clydach",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/GreenBoost"
+      }
+    },
+    {
+      "id": "ty-newydd-renewable-energy",
+      "title": "Renewable energy for Tŷ Newydd, Gorseinon",
+      "date": "FY2026-27",
+      "theme": "Community",
+      "status": "Planned",
+      "summary": "Awarded £21,929 from the council's Rural Renewable Energy Grant for the community centre on West Street.",
+      "lat": 51.668,
+      "lng": -4.0412,
+      "ward": "Gorseinon & Penyrheol",
+      "councilWard": "Gorseinon and Penyrheol",
+      "source": {
+        "name": "Swansea Council Rural Renewable Energy Grant",
+        "url": ""
+      }
+    },
+    {
+      "id": "gorseinon-rfc-renewable-energy",
+      "title": "Renewable energy for Gorseinon RFC",
+      "date": "FY2026-27",
+      "theme": "Sport and leisure",
+      "status": "Planned",
+      "summary": "Awarded £22,193 from the council's Rural Renewable Energy Grant for the club on Cross Street.",
+      "lat": 51.66784,
+      "lng": -4.0393,
+      "ward": "Gorseinon & Penyrheol",
+      "councilWard": "Gorseinon and Penyrheol",
+      "source": {
+        "name": "Swansea Council Rural Renewable Energy Grant",
+        "url": ""
+      }
+    },
+    {
+      "id": "penyrheol-boxing-gym-renewable-energy",
+      "title": "Renewable energy for Penyrheol Boxing Gym",
+      "date": "FY2026-27",
+      "theme": "Sport and leisure",
+      "status": "Planned",
+      "summary": "Awarded £20,607 from the council's Rural Renewable Energy Grant for the gym on Gower View Road.",
+      "lat": 51.67375,
+      "lng": -4.05305,
+      "ward": "Gorseinon & Penyrheol",
+      "councilWard": "Gorseinon and Penyrheol",
+      "source": {
+        "name": "Swansea Council Rural Renewable Energy Grant",
+        "url": ""
+      }
+    },
+    {
+      "id": "vardre-rfc-renewable-energy",
+      "title": "Renewable energy for Vardre RFC, Clydach",
+      "date": "FY2026-27",
+      "theme": "Sport and leisure",
+      "status": "Planned",
+      "summary": "Awarded £7,416 from the council's Rural Renewable Energy Grant for the rugby club.",
+      "lat": 51.69489,
+      "lng": -3.896682,
+      "ward": "",
+      "councilWard": "Clydach",
+      "source": {
+        "name": "Swansea Council Rural Renewable Energy Grant",
+        "url": ""
+      }
+    },
+    {
+      "id": "st-teilos-church-renewable-energy",
+      "title": "Renewable energy for St Teilo's Church, Bishopston",
+      "date": "FY2026-27",
+      "theme": "Community",
+      "status": "Planned",
+      "summary": "Awarded £13,946 from the council's Rural Renewable Energy Grant for the church.",
+      "lat": 51.58511,
+      "lng": -4.05395,
+      "ward": "",
+      "councilWard": "Bishopston",
+      "source": {
+        "name": "Swansea Council Rural Renewable Energy Grant",
+        "url": ""
+      }
+    },
+    {
+      "id": "penmaen-nicholaston-hall-renewable-energy",
+      "title": "Renewable energy for Penmaen and Nicholaston Village Hall",
+      "date": "FY2026-27",
+      "theme": "Community",
+      "status": "Planned",
+      "summary": "Awarded £23,600 from the council's Rural Renewable Energy Grant for the hall.",
+      "lat": 51.575382,
+      "lng": -4.129313,
+      "ward": "",
+      "councilWard": "Pennard",
+      "source": {
+        "name": "Swansea Council Rural Renewable Energy Grant",
         "url": ""
       }
     },
@@ -1074,6 +1218,38 @@
       }
     },
     {
+      "id": "old-mill-foundation-solar-panels",
+      "title": "Solar panels at the Old Mill Foundation, Gowerton",
+      "date": "FY2025-26",
+      "theme": "Community",
+      "status": "Completed",
+      "summary": "Solar panels and LED lighting at the volunteer-led cancer therapy centre in a former pub, with a £15,789 grant from the council-run Rural Anchor Fund. They save an estimated 1.73 tonnes of CO2 a year.",
+      "lat": 51.64809,
+      "lng": -4.04339,
+      "ward": "Gowerton",
+      "councilWard": "Gowerton",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/ruralanchorfunding"
+      }
+    },
+    {
+      "id": "pennard-youth-club-nature-project",
+      "title": "Pennard youth club nature project",
+      "date": "FY2025-26",
+      "theme": "Coast and countryside",
+      "status": "Completed",
+      "summary": "Young people at the weekly youth club improved 543 square metres of green space around Pennard Community Hall, with an £11,160 grant from the council-run Rural Anchor Fund to Swansea MAD.",
+      "lat": 51.57525,
+      "lng": -4.0862,
+      "ward": "",
+      "councilWard": "Pennard",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/ruralanchorfunding"
+      }
+    },
+    {
       "id": "a4118-south-gower-road-resurfaced",
       "title": "A4118 South Gower road resurfaced",
       "date": "2026-03",
@@ -1490,6 +1666,22 @@
       }
     },
     {
+      "id": "cartersford-nature-reserve",
+      "title": "New nature reserve at Cartersford, Gower",
+      "date": "2026-02",
+      "theme": "Coast and countryside",
+      "status": "In progress",
+      "summary": "The Wildlife Trust and the Gower Society are bringing 17 hectares of land back to life after illegal tree felling, with a £14,956 grant from the council-run Rural Anchor Fund. New fencing is up and more than 1,300 trees are in. The site isn't open to the public.",
+      "lat": 51.6018,
+      "lng": -4.094,
+      "ward": "",
+      "councilWard": "Pennard",
+      "source": {
+        "name": "Wildlife Trust of South and West Wales",
+        "url": "https://www.welshwildlife.org/blog/pa/cartersford-reserve-winter-update"
+      }
+    },
+    {
       "id": "croft-street-flats-refurbishment",
       "title": "Croft Street flats refurbishment",
       "date": "2026-01",
@@ -1634,6 +1826,22 @@
       }
     },
     {
+      "id": "pontarddulais-town-fc-solar-panels",
+      "title": "Solar panels at Pontarddulais Town FC",
+      "date": "2025-12",
+      "theme": "Sport and leisure",
+      "status": "Completed",
+      "summary": "30 solar panels and battery storage at the changing rooms, with a £23,130 grant from the council-run Rural Anchor Fund. The savings will go back into grassroots football.",
+      "lat": 51.70949,
+      "lng": -4.03864,
+      "ward": "Pontarddulais",
+      "councilWard": "Pontarddulais",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/article/42637/Local-football-team-powered-by-the-sun-in-Swansea"
+      }
+    },
+    {
       "id": "gower-coast-path-rotherslade-to-limeslade",
       "title": "Gower coast path, Rotherslade to Limeslade",
       "date": "2025-11",
@@ -1647,6 +1855,22 @@
       "source": {
         "name": "Swansea Council",
         "url": "https://www.swansea.gov.uk/article/41855/Gower-coast-path-upgrade-completed"
+      }
+    },
+    {
+      "id": "pennard-community-hall-solar-panels",
+      "title": "Solar panels at Pennard Community Hall",
+      "date": "2025-11",
+      "theme": "Community",
+      "status": "Completed",
+      "summary": "26 solar panels and a battery to cut the hall's energy bills and carbon footprint, with a £25,000 grant from the council-run Rural Anchor Fund.",
+      "lat": 51.5756,
+      "lng": -4.0868,
+      "ward": "",
+      "councilWard": "Pennard",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/ruralanchorfunding"
       }
     },
     {
@@ -1736,8 +1960,24 @@
       "theme": "Community",
       "status": "Completed",
       "summary": "Volunteer-built workshop and classroom at Graig y Coed playing fields, with council funding support.",
-      "lat": 51.639,
-      "lng": -4.1054,
+      "lat": 51.63995,
+      "lng": -4.12245,
+      "ward": "Penclawdd",
+      "councilWard": "Pen-clawdd",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/PenclawddHubOpening"
+      }
+    },
+    {
+      "id": "graig-y-coed-community-woodland",
+      "title": "Graig y Coed community woodland, Penclawdd",
+      "date": "2025-09",
+      "theme": "Coast and countryside",
+      "status": "Completed",
+      "summary": "Volunteers turned a derelict site into a community woodland for local schoolchildren and residents to explore. Led by Llanrhidian Higher Community Council with a £10,080 grant from the council-run Rural Anchor Fund.",
+      "lat": 51.63988,
+      "lng": -4.12034,
       "ward": "Penclawdd",
       "councilWard": "Pen-clawdd",
       "source": {
@@ -2194,6 +2434,182 @@
       }
     },
     {
+      "id": "grovesend-community-hall-solar-panels",
+      "title": "Solar panels at Grovesend Community Hall",
+      "date": "FY2024-25",
+      "theme": "Community",
+      "status": "Completed",
+      "summary": "Solar panels and storage batteries at the miners' welfare hall, with a £25,000 grant from the council-run Rural Anchor Fund.",
+      "lat": 51.68623,
+      "lng": -4.03688,
+      "ward": "Gorseinon & Penyrheol",
+      "councilWard": "Gorseinon and Penyrheol",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/ruralanchorfunding"
+      }
+    },
+    {
+      "id": "llanmorlais-community-hall-solar-panels",
+      "title": "Solar panels at Llanmorlais Community Hall",
+      "date": "FY2024-25",
+      "theme": "Community",
+      "status": "Completed",
+      "summary": "Solar panels and storage batteries for Llanmorlais & District Community Hall, with a grant from the council-run Rural Anchor Fund.",
+      "lat": 51.63067,
+      "lng": -4.1259,
+      "ward": "Penclawdd",
+      "councilWard": "Pen-clawdd",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/ruralanchorfunding"
+      }
+    },
+    {
+      "id": "gower-loaf-flour",
+      "title": "Gower Loaf flour from a 12th-century mill",
+      "date": "FY2024-25",
+      "theme": "Community",
+      "status": "Completed",
+      "summary": "The historic mill at Gower Heritage Centre is grinding flour for the traditional Gower Loaf again and selling it in its shop, with a £14,949 grant from the council-run Rural Anchor Fund.",
+      "lat": 51.58437,
+      "lng": -4.10412,
+      "ward": "",
+      "councilWard": "Pennard",
+      "source": {
+        "name": "Gower Heritage Centre",
+        "url": "https://www.gowerheritagecentre.co.uk/shop-at-the-mill/"
+      }
+    },
+    {
+      "id": "cae-felin-trees-and-nature-trail",
+      "title": "Trees and a nature trail at Cae Felin",
+      "date": "FY2024-25",
+      "theme": "Coast and countryside",
+      "status": "Completed",
+      "summary": "Volunteers at the community growing project planted 430 trees and made a nature trail path that everyone can use, with a £15,000 grant from the council-run Rural Anchor Fund.",
+      "lat": 51.688634,
+      "lng": -3.940565,
+      "ward": "",
+      "councilWard": "Llangyfelach",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/ruralanchorfunding"
+      }
+    },
+    {
+      "id": "penllergare-otters-and-water-voles",
+      "title": "Homes for otters and water voles, Penllergare",
+      "date": "FY2024-25",
+      "theme": "Coast and countryside",
+      "status": "Completed",
+      "summary": "The Penllergare Trust improved the wetland around the Lower Lake for water voles and protected otter habitats along the river, with a £13,177 grant from the council-run Rural Anchor Fund.",
+      "lat": 51.66401,
+      "lng": -3.98816,
+      "ward": "",
+      "councilWard": "Penllergaer",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/RuralCommunityProjects"
+      }
+    },
+    {
+      "id": "happy-headwork-penllergare",
+      "title": "Wellbeing in nature at Penllergare Valley Woods",
+      "date": "FY2024-25",
+      "theme": "Community",
+      "status": "Completed",
+      "summary": "Happy Headwork's courses and events help people look after their mental health by spending time in nature, with three grants from the council-run Rural Anchor Fund worth £36,505.",
+      "lat": 51.67372,
+      "lng": -3.99176,
+      "ward": "",
+      "councilWard": "Penllergaer",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/HappyHeadwork"
+      }
+    },
+    {
+      "id": "surf-to-success-caswell",
+      "title": "Surf to Success, Caswell Bay",
+      "date": "FY2024-25",
+      "theme": "Sport and leisure",
+      "status": "Completed",
+      "summary": "Surf Therapy trained 48 people as surf mentors, and four went on to become qualified instructors with local surf schools, with a £14,640 grant from the council-run Rural Anchor Fund.",
+      "lat": 51.57016,
+      "lng": -4.03446,
+      "ward": "",
+      "councilWard": "Bishopston",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/ruralanchorfunding"
+      }
+    },
+    {
+      "id": "llanmadoc-village-hall-study",
+      "title": "Plans for a greener Llanmadoc village hall",
+      "date": "FY2024-25",
+      "theme": "Community",
+      "status": "Completed",
+      "summary": "Architects drew up options and costs for refurbishing Llanmadoc and Cheriton Village Hall and cutting its energy use, with a £15,000 grant from the council-run Rural Anchor Fund.",
+      "lat": 51.616559,
+      "lng": -4.247111,
+      "ward": "",
+      "councilWard": "Gower",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/ruralanchorfunding"
+      }
+    },
+    {
+      "id": "coed-gwilym-community-garden",
+      "title": "Community garden at Coed Gwilym Park, Clydach",
+      "date": "FY2024-25",
+      "theme": "Community",
+      "status": "Completed",
+      "summary": "A garden for wildlife and visitors, looked after by volunteers from the Friends of Coed Gwilym Park, with a £1,703 grant from the council-run Rural Anchor Fund.",
+      "lat": 51.69855,
+      "lng": -3.8802,
+      "ward": "",
+      "councilWard": "Clydach",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/ruralanchorfunding"
+      }
+    },
+    {
+      "id": "llangyfelach-scouts-green-space",
+      "title": "Green space for Llangyfelach Scouts",
+      "date": "FY2024-25",
+      "theme": "Community",
+      "status": "In progress",
+      "summary": "Land behind the scout hall is being cleared and planted with saplings to make a green space for young people and the wider community, with a £5,364 grant from the council-run Rural Anchor Fund.",
+      "lat": 51.6729,
+      "lng": -3.9592,
+      "ward": "",
+      "councilWard": "Llangyfelach",
+      "source": {
+        "name": "Scouts Cymru",
+        "url": "https://scoutscymru.org.uk/news/llangyfelach-scouts-renovation/"
+      }
+    },
+    {
+      "id": "bishopston-community-council-solar-panels",
+      "title": "Solar panels for Bishopston Community Council",
+      "date": "FY2024-25",
+      "theme": "Community",
+      "status": "Completed",
+      "summary": "A £24,020 grant from the council-run Rural Anchor Fund for solar panels, storage batteries and LED lighting.",
+      "lat": 51.5836,
+      "lng": -4.04183,
+      "ward": "",
+      "councilWard": "Bishopston",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/ruralanchorfunding"
+      }
+    },
+    {
       "id": "bethel-road-resurfaced-llansamlet",
       "title": "Bethel Road resurfaced, Llansamlet",
       "date": "2025-03",
@@ -2322,6 +2738,22 @@
       }
     },
     {
+      "id": "llanrhidian-warm-winter-welcome",
+      "title": "Warm Winter Welcome, Llanrhidian",
+      "date": "2024-12",
+      "theme": "Community",
+      "status": "Completed",
+      "summary": "A marquee at Llanrhidian Primary School gave the village and the school a place for music and community events over the winter, with a £6,000 grant from the council-run Rural Anchor Fund.",
+      "lat": 51.60644,
+      "lng": -4.17321,
+      "ward": "",
+      "councilWard": "Gower",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/ruralanchorfunding"
+      }
+    },
+    {
       "id": "elba-hockey-pitch-gowerton",
       "title": "Elba hockey pitch, Gowerton",
       "date": "2024-11",
@@ -2370,6 +2802,22 @@
       }
     },
     {
+      "id": "gower-unearthed-farming-heritage",
+      "title": "Gower Unearthed farming heritage project",
+      "date": "2024-11",
+      "theme": "Community",
+      "status": "Completed",
+      "summary": "Recorded interviews, photographs and two reprinted local history books on the farming families of Mumbles, Bishopston, Murton and Manselfield, with a £15,000 grant from the council-run Rural Anchor Fund.",
+      "lat": 51.580296,
+      "lng": -4.051413,
+      "ward": "",
+      "councilWard": "Bishopston",
+      "source": {
+        "name": "Wales 247",
+        "url": "https://www.wales247.co.uk/gower-unearthed-brings-farming-heritage-to-life-with-new-project-and-book-launch"
+      }
+    },
+    {
       "id": "palace-theatre-brought-back-to-life",
       "title": "Palace Theatre brought back to life",
       "date": "2024-10",
@@ -2383,6 +2831,22 @@
       "source": {
         "name": "Swansea Council",
         "url": "https://www.swansea.gov.uk/PalacePC"
+      }
+    },
+    {
+      "id": "three-crosses-community-centre-solar-panels",
+      "title": "Solar panels at Three Crosses Community Centre",
+      "date": "2024-10",
+      "theme": "Community",
+      "status": "Completed",
+      "summary": "20 solar panels, a battery and new heaters, with a £15,303 grant from the council-run Rural Anchor Fund. In October 2024 the centre used 27% less energy than a year earlier. A further £8,369 has now been awarded for car charging points and battery storage.",
+      "lat": 51.631241,
+      "lng": -4.060546,
+      "ward": "",
+      "councilWard": "Fairwood",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/ruralanchorfunding"
       }
     },
     {
@@ -2450,6 +2914,38 @@
       }
     },
     {
+      "id": "petallica-eco-market",
+      "title": "Petallica Eco Community Market, Dunvant",
+      "date": "2024-09",
+      "theme": "Community",
+      "status": "Completed",
+      "summary": "A monthly market at Petallica Flower Farm that attracted 43 ethical businesses, set up with a £9,687 grant from the council-run Rural Anchor Fund. It has kept going since the grant ended.",
+      "lat": 51.627224,
+      "lng": -4.043949,
+      "ward": "Dunvant & Killay",
+      "councilWard": "Dunvant and Killay",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/ruralanchorfunding"
+      }
+    },
+    {
+      "id": "gower-food-and-drink-festival",
+      "title": "Gower Food and Drink Festival, Pennard",
+      "date": "2024-09",
+      "theme": "Community",
+      "status": "Completed",
+      "summary": "The first festival, on 7 September 2024, put local food and drink on show at Pennard Community Fields, with a £7,000 grant from the council-run Rural Anchor Fund.",
+      "lat": 51.57345,
+      "lng": -4.0879,
+      "ward": "",
+      "councilWard": "Pennard",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/article/32162/Get-along-to-the-Gower-Food-and-Drink-Festival-on-Saturday"
+      }
+    },
+    {
       "id": "cwm-level-park-play-area-plasmarl",
       "title": "Cwm Level Park play area, Plasmarl",
       "date": "2024-08",
@@ -2479,6 +2975,22 @@
       "source": {
         "name": "Swansea Council",
         "url": "https://www.swansea.gov.uk/ParcLlewelynPlayOpens"
+      }
+    },
+    {
+      "id": "bont-elim-heat-pumps",
+      "title": "Heat pumps at Bont Elim Community Church",
+      "date": "2024-08",
+      "theme": "Community",
+      "status": "Completed",
+      "summary": "Air to air heat pumps cut the church's monthly gas bill by 90%, with a £25,000 grant from the council-run Rural Anchor Fund. Close to 1,000 people use the building every week. Grants of £19,995 and £15,916 have followed, for batteries and more heat pumps.",
+      "lat": 51.71305,
+      "lng": -4.03325,
+      "ward": "Pontarddulais",
+      "councilWard": "Pontarddulais",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/BontElim"
       }
     },
     {
@@ -2543,6 +3055,22 @@
       "source": {
         "name": "Swansea Council",
         "url": "https://www.swansea.gov.uk/playareasupdate23july"
+      }
+    },
+    {
+      "id": "red-lady-of-paviland-trail",
+      "title": "Red Lady of Paviland trail",
+      "date": "2024-06",
+      "theme": "Coast and countryside",
+      "status": "Completed",
+      "summary": "A visitor trail, guided walks and a festival marking 200 years since one of Europe's oldest ceremonial burials was found at Paviland Cave. Led by Tourism Swansea Bay with a £14,674 grant from the council-run Rural Anchor Fund.",
+      "lat": 51.5836,
+      "lng": -4.1036,
+      "ward": "",
+      "councilWard": "Pennard",
+      "source": {
+        "name": "Tourism Swansea Bay",
+        "url": "https://www.tourismswanseabay.co.uk/red-lady-of-paviland-project/"
       }
     },
     {
@@ -2882,6 +3410,150 @@
       }
     },
     {
+      "id": "loughor-welfare-hall-upgrade",
+      "title": "Loughor Welfare Hall upgrade",
+      "date": "FY2023-24",
+      "theme": "Community",
+      "status": "Completed",
+      "summary": "Thermal blinds to cut heating costs, plus IT equipment and trained volunteers to help people get online, with a £6,203 grant from the council-run Rural Anchor Fund.",
+      "lat": 51.66392,
+      "lng": -4.05707,
+      "ward": "Llwchwr",
+      "councilWard": "Llwchwr",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/ruralanchorfunding"
+      }
+    },
+    {
+      "id": "felindre-welfare-hall-market",
+      "title": "Felindre Welfare Hall and its market",
+      "date": "FY2023-24",
+      "theme": "Community",
+      "status": "Completed",
+      "summary": "Ground mats, bins and storage for the popular Felindre Food and Crafts Market, with a £13,399 grant from the council-run Rural Anchor Fund. The hall was later awarded £15,546 for more solar panels and batteries.",
+      "lat": 51.706652,
+      "lng": -3.972613,
+      "ward": "",
+      "councilWard": "Llangyfelach",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/ruralanchorfunding"
+      }
+    },
+    {
+      "id": "penllergare-valley-woods-volunteers",
+      "title": "Volunteers at Penllergare Valley Woods",
+      "date": "FY2023-24",
+      "theme": "Coast and countryside",
+      "status": "Completed",
+      "summary": "A volunteer coordinator for the Penllergare Trust, which looks after the woods, with a £15,000 grant from the council-run Rural Anchor Fund. A further £4,913 went towards its Christmas and Hen Galan events.",
+      "lat": 51.67453,
+      "lng": -3.99205,
+      "ward": "",
+      "councilWard": "Penllergaer",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/ruralanchorfunding"
+      }
+    },
+    {
+      "id": "mawr-community-gardens",
+      "title": "Mawr community gardens",
+      "date": "FY2023-24",
+      "theme": "Coast and countryside",
+      "status": "Completed",
+      "summary": "Volunteers grow food and look after wildlife at community gardens in Craig Cefn Parc and Garnswllt, with an £11,651 grant from the council-run Rural Anchor Fund helping to pay for a biodiversity coordinator.",
+      "lat": 51.70625,
+      "lng": -3.9168,
+      "ward": "",
+      "councilWard": "Clydach",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/ruralanchorfunding"
+      }
+    },
+    {
+      "id": "down-to-earth-battery-storage",
+      "title": "Battery storage at Down to Earth, Murton",
+      "date": "FY2023-24",
+      "theme": "Community",
+      "status": "Completed",
+      "summary": "A £22,201 grant from the council-run Rural Anchor Fund for batteries to store solar power for the community buildings and for charging electric cars and bikes.",
+      "lat": 51.57942,
+      "lng": -4.03518,
+      "ward": "",
+      "councilWard": "Bishopston",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/ruralanchorfunding"
+      }
+    },
+    {
+      "id": "reynoldston-village-hall-batteries",
+      "title": "Solar batteries for Reynoldston Village Hall",
+      "date": "FY2023-24",
+      "theme": "Community",
+      "status": "Completed",
+      "summary": "A £10,450 grant from the council-run Rural Anchor Fund for batteries to work with the hall's solar panels and cut its running costs.",
+      "lat": 51.588751,
+      "lng": -4.195901,
+      "ward": "",
+      "councilWard": "Gower",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/ruralanchorfunding"
+      }
+    },
+    {
+      "id": "upper-killay-community-hall-solar-panels",
+      "title": "Solar panels for Upper Killay Community Hall",
+      "date": "FY2023-24",
+      "theme": "Community",
+      "status": "Completed",
+      "summary": "A £21,100 grant from the council-run Rural Anchor Fund for solar panels on the roof, a battery to run the lights and better insulation.",
+      "lat": 51.61458,
+      "lng": -4.04423,
+      "ward": "",
+      "councilWard": "Fairwood",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/ruralanchorfunding"
+      }
+    },
+    {
+      "id": "coed-gwilym-park-solar-panels",
+      "title": "Solar panels for Coed Gwilym Park, Clydach",
+      "date": "FY2023-24",
+      "theme": "Community",
+      "status": "Completed",
+      "summary": "A £13,294 grant from the council-run Rural Anchor Fund for 12 solar panels and a battery on the changing rooms, to power the community pavilion.",
+      "lat": 51.69779,
+      "lng": -3.88039,
+      "ward": "",
+      "councilWard": "Clydach",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/ruralanchorfunding"
+      }
+    },
+    {
+      "id": "craig-cefn-parc-floodlights",
+      "title": "Floodlights for Craig Cefn Parc games area",
+      "date": "FY2023-24",
+      "theme": "Sport and leisure",
+      "status": "Planned",
+      "summary": "A £14,409 grant from the council-run Rural Anchor Fund for energy-saving LED floodlights at the all-weather games area planned for the village.",
+      "lat": 51.70793,
+      "lng": -3.91584,
+      "ward": "",
+      "councilWard": "Clydach",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/ruralanchorfunding"
+      }
+    },
+    {
       "id": "swansea-arena-and-amy-dillwyn-coastal-park",
       "title": "Coastal park named Amy Dillwyn Park",
       "date": "2024-03",
@@ -3119,6 +3791,22 @@
       "source": {
         "name": "Swansea Council",
         "url": "https://www.swansea.gov.uk/threemoreplayareas"
+      }
+    },
+    {
+      "id": "gower-reflective-rambling",
+      "title": "Reflective Rambling on the Gower Pilgrimage Way",
+      "date": "2024-02",
+      "theme": "Coast and countryside",
+      "status": "Completed",
+      "summary": "Wellbeing walks and creative sessions around Gower's historic churches, based at St Illtyd's in Oxwich. A £15,000 grant from the council-run Rural Anchor Fund helped pay for a coordinator for the first year.",
+      "lat": 51.55405,
+      "lng": -4.159,
+      "ward": "",
+      "councilWard": "Gower",
+      "source": {
+        "name": "Gower Ministry Area",
+        "url": "https://gowerma.org/wellbeing-project-2/"
       }
     },
     {
@@ -3391,6 +4079,38 @@
       "source": {
         "name": "Swansea Council",
         "url": "https://www.swansea.gov.uk/article/22484/Former-council-building-transformed-into-spectacular-new-homes"
+      }
+    },
+    {
+      "id": "nature-quest-school-trails",
+      "title": "Nature Quest school trails",
+      "date": "FY2024-25",
+      "theme": "Coast and countryside",
+      "status": "Completed",
+      "summary": "Pupils at eight Swansea primary schools, Penyrheol among them, explored the nature around them and made interactive trails for others to enjoy. Run by Bantani Cymru with a £14,699 grant from the council-run Rural Anchor Fund.",
+      "lat": 51.67543,
+      "lng": -4.04688,
+      "ward": "Gorseinon & Penyrheol",
+      "councilWard": "Gorseinon and Penyrheol",
+      "source": {
+        "name": "Bantani Cymru",
+        "url": "https://bantani.cymru/neighbourhood-trails/"
+      }
+    },
+    {
+      "id": "evan-roberts-cymanfa-ganu",
+      "title": "Evan Roberts Cymanfa Ganu, Gorseinon",
+      "date": "2025-01",
+      "theme": "Community",
+      "status": "Completed",
+      "summary": "Pupils from four local primary schools joined the community at St Catherine's Church to celebrate Evan Roberts and the religious revival in song and story, with a £5,622 grant from the council-run Rural Anchor Fund. 494 people took part.",
+      "lat": 51.66944,
+      "lng": -4.04561,
+      "ward": "Gorseinon & Penyrheol",
+      "councilWard": "Gorseinon and Penyrheol",
+      "source": {
+        "name": "Bantani Cymru",
+        "url": "https://bantani.cymru/news/bringing-history-to-life-how-local-pupils-and-the-community-celebrated-evan-roberts/"
       }
     },
     {
@@ -3951,6 +4671,22 @@
       "source": {
         "name": "Swansea Council",
         "url": "https://www.swansea.gov.uk/newplayareasjan23"
+      }
+    },
+    {
+      "id": "discover-killay-market",
+      "title": "Discover Killay Market",
+      "date": "2025-07",
+      "theme": "Community",
+      "status": "Completed",
+      "summary": "A market in Killay Precinct on 19 July 2025 to show off local traders and encourage people to shop locally, with a £1,750 grant from the council-run Rural Anchor Fund.",
+      "lat": 51.61804,
+      "lng": -4.018,
+      "ward": "Dunvant & Killay",
+      "councilWard": "Dunvant and Killay",
+      "source": {
+        "name": "Swansea Council",
+        "url": "https://www.swansea.gov.uk/ruralanchorfunding"
       }
     },
     {
